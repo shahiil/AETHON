@@ -1,0 +1,326 @@
+AETHON_SIM — Full Project Handoff
+What This Is
+AETHON_SIM is a living 3D virtual world simulation. 300–500 AI agents live, age, move, form relationships, discover things, and die across a globe-shaped world. Every agent has a full identity: name, age, gender, occupation, personality, mood, health, a home region, and a partner. The world ticks forward every second — agents move, their health changes, events are logged, discoveries are made. The user can watch the world from a dashboard, browse every agent, read the event log, inspect political stats, and enter the world as a first-person traveler to walk around and hold real AI conversations with individuals.
+
+The frontend is a phosphor-green CRT terminal aesthetic — all black backgrounds, bright #00ff44 green text, monospace fonts, scanline overlays. It looks and feels like an old-school terminal.
+
+Tech Stack
+Layer	Technology
+Monorepo	pnpm workspaces
+Runtime	Node.js 24
+Language	TypeScript 5.9
+Backend	Express 5
+Database	PostgreSQL + Drizzle ORM
+Validation	Zod v4, drizzle-zod
+API codegen	Orval (OpenAPI → React Query hooks + Zod schemas)
+Frontend	React + Vite
+Routing	wouter
+State/fetching	TanStack Query (React Query)
+UI components	shadcn/ui + Tailwind CSS
+AI	Anthropic Claude (via @workspace/integrations-anthropic-ai)
+Build	esbuild (CJS bundle for server)
+Workspace Structure
+/
+├── artifacts/
+│   ├── api-server/          ← Express backend (port 8080)
+│   │   └── src/
+│   │       ├── index.ts         ← server entry, session, middleware
+│   │       ├── db/
+│   │       │   └── schema.ts    ← Drizzle DB schema (source of truth)
+│   │       ├── lib/
+│   │       │   └── simulation.ts ← world simulation engine
+│   │       └── routes/
+│   │           ├── agents.ts     ← CRUD for agent list/detail
+│   │           ├── agentChat.ts  ← God Terminal chat + mortal speak
+│   │           ├── world.ts      ← world stats, map, politics
+│   │           └── discoveries.ts← discoveries log
+│   └── world-sim/           ← React frontend (port 25841)
+│       └── src/
+│           ├── App.tsx          ← routes
+│           ├── components/
+│           │   └── layout.tsx   ← sidebar nav
+│           └── pages/
+│               ├── dashboard.tsx
+│               ├── agentdb.tsx
+│               ├── eventlog.tsx
+│               ├── worldmap.tsx
+│               ├── chat.tsx     ← God Terminal
+│               ├── world3d.tsx  ← first-person 3D world
+│               ├── discoveries.tsx
+│               ├── politics.tsx
+│               └── analysis.tsx
+├── lib/                     ← shared libraries
+│   ├── api-spec/            ← OpenAPI spec + generated hooks/schemas
+│   └── integrations-anthropic-ai/ ← Anthropic AI wrapper
+└── pnpm-workspace.yaml
+
+Database Schema (artifacts/api-server/src/db/schema.ts)
+agents table
+Every living person in the world.
+
+Column	Type	Notes
+id	serial PK	
+name	text	Full name
+age	integer	0–100+
+gender	text	"Male" / "Female"
+occupation	text	Farmer, Scholar, Warrior, etc.
+personality	text	Curious, Aggressive, Peaceful, etc.
+region	text	English region name (e.g. "Western Europe")
+lat / lng	real	World position (–90 to 90 / –180 to 180)
+health	integer	0–100
+mood	text	happy, sad, angry, anxious, excited, etc.
+status	text	What they're doing right now
+isAlive	boolean	False = dead, excluded from most queries
+partner	text	Name of partner if partnered
+religion	text	Faith they follow
+age	integer	Years old
+worldEvents table
+Every event that happens in the world tick.
+
+Column	Type	Notes
+id	serial PK	
+type	text	birth, death, partnership, discovery, etc.
+description	text	Human-readable event description
+agentId	integer	FK → agents.id (nullable)
+agentName	text	Cached name
+region	text	Where it happened
+createdAt	timestamp	
+worldState table
+Single-row global world state.
+
+Column	Type	Notes
+id	serial PK	Always 1
+tickCount	integer	How many simulation ticks have run
+totalDeaths	integer	
+totalBirths	integer	
+totalDiscoveries	integer	
+worldName	text	"Aethon"
+createdAt / updatedAt	timestamp	
+discoveries table
+Things agents have discovered/invented.
+
+Column	Type	Notes
+id	serial PK	
+name	text	Name of the discovery
+description	text	What it is
+discoveredBy	integer	FK → agents.id
+discovererName	text	Cached
+region	text	Where discovered
+type	text	tool, medicine, philosophy, etc.
+createdAt	timestamp	
+conversations table
+God Terminal chat sessions (persisted).
+
+Column	Type	Notes
+id	serial PK	
+title	text	Format: agent_<id>
+agentId	integer	FK → agents.id
+createdAt / updatedAt	timestamp	
+messages table
+Individual messages within conversations.
+
+Column	Type	Notes
+id	serial PK	
+conversationId	integer	FK → conversations.id
+role	text	"user" or "assistant"
+content	text	Message content
+createdAt	timestamp	
+worldConfig table
+Key-value config store (reserved for future use).
+
+Backend API Routes
+All routes are mounted under /api.
+
+World routes (/api/world/...)
+Method	Path	Description
+GET	/api/world/stats	Total agents, deaths, births, discoveries, tick count
+GET	/api/world/map	All living agents with lat/lng/health/gender/mood/occupation — used by globe and 3D world
+GET	/api/world/politics	Region counts, religion distribution, occupation breakdown
+GET	/api/world/names	Lookup of native region names (SYLVETH, VORUNDAL, etc.)
+Agent routes (/api/agents/...)
+Method	Path	Description
+GET	/api/agents	All agents (paginated, filterable)
+GET	/api/agents/:id	Single agent detail
+Chat routes (/api/agents/:id/...)
+Method	Path	Description
+POST	/api/agents/:id/chat	God Terminal — sends message as God, persists conversation to DB, SSE streaming response
+GET	/api/agents/:id/chat	Load message history for a conversation
+POST	/api/agents/:id/speak	Mortal speak — in-world chat, NOT persisted, mortal system prompt, SSE streaming
+GET	/api/conversations	List all agent IDs that have prior conversations (for CONTACTED tab)
+Discoveries
+Method	Path	Description
+GET	/api/discoveries	All discoveries, newest first
+Simulation control
+Method	Path	Description
+POST	/api/world/tick	Force a manual world tick (FORCE_TICK button in header)
+Simulation Engine (artifacts/api-server/src/lib/simulation.ts)
+Runs on a 1-second interval via setInterval. Each tick:
+
+Agent movement — 3% chance per agent per tick to move. Movement magnitude: ±0.6 degrees lat/lng. Agents are clamped to valid lat/lng bounds.
+Health changes — small random changes each tick. Agents with health 0 die.
+Mood changes — random mood shifts occasionally.
+Status updates — agents occasionally change what they're doing.
+Births — when world population drops below threshold, new agents are born.
+Deaths — agents with health ≤ 0 are marked isAlive = false.
+Partnership events — agents can form partnerships.
+Discoveries — rare random chance an agent makes a discovery.
+Events logged — all births, deaths, partnerships, discoveries are written to worldEvents.
+10 native regions with fantasy names:
+
+VORUNDAL (North America)
+KAYAMARA (South America)
+SYLVETH (Western Europe)
+DRAVOSS (Eastern Europe)
+KESSAHAR (Middle East)
+SOLETH (North Africa)
+UMBARA (Sub-Saharan Africa)
+INDAVAR (South Asia)
+ZHENORI (East Asia)
+THALVUR (Oceania)
+AI System (Claude)
+Uses Anthropic Claude (claude-haiku-4-5) via the workspace integration. All responses are streamed via SSE — the server sends data: {"content":"..."} chunks and closes with data: {"done":true}.
+
+Two distinct chat modes:
+God Terminal (/api/agents/:id/chat)
+
+System prompt frames the user as a divine being ("The Eternal One", "Most High")
+The agent responds with reverence, awe, and worship
+Conversation is persisted to DB (conversations + messages tables)
+Includes up to 6 nearby agents (within 8 degrees) injected into the system prompt so the agent can reference their neighbours by name
+Personality, age, mood, health, partner, occupation all shape the response
+Mortal Speak (/api/agents/:id/speak)
+
+System prompt frames the user as a fellow traveler / stranger
+The agent responds as a normal person — gossip, daily life, local news, stories
+NOT persisted — in-memory only for the session
+Also includes nearby neighbour context
+Shorter responses (under 75 words) — conversational tone
+Frontend Pages
+Navigation sidebar (always visible)
+Green terminal sidebar with links to all pages. Bottom shows SYSTEM_STATUS (ONLINE), world name (Aethon), uptime. Top shows AETHON_SIM logo with blinking cursor. Header has FORCE_TICK button (calls POST /api/world/tick).
+
+/ — DASHBOARD
+Live world stats:
+
+Population count, total deaths, total births, total discoveries, tick count
+All update in real-time via React Query polling
+Region breakdown table (which region has how many agents)
+Recent events feed
+/agents — AGENT_DB
+Full database browser for all agents:
+
+Search by name
+Filter by region, gender, mood, occupation
+Paginated list showing: name, age, occupation, region, health bar, mood badge, isAlive status
+Click any agent → detail panel on the right showing all fields including partner, religion, personality, current status, coordinates
+/events — EVENT_LOG
+Chronological log of everything that's happened in the world:
+
+Birth events, death events, partnerships, discoveries, etc.
+Each event shows: type badge, description, agent name (linked), region, timestamp
+Auto-refreshes every few seconds
+Filter by event type
+/worldmap — WORLD_MAP
+Interactive globe view:
+
+Rotating 3D globe built with Three.js / WebGL
+Every living agent appears as a glowing green dot on the globe surface
+Dots pulse based on health
+Click a dot → shows agent name, occupation, region, health, mood
+Globe auto-rotates; can be dragged to spin manually
+/world — ENTER_WORLD (First-Person 3D)
+The main immersive view — a first-person 3D walkable world:
+
+Rendering:
+
+Canvas 2D with perspective projection (raycasting-style)
+Sky: gradient black → dark green, 180 stars that scroll with camera angle, glowing moon
+Ground: smooth dark-green gradient, no grid — just 4 faint depth lines for perspective
+550 pre-generated trees (layered triangle foliage + trunk) scattered across the world
+350 pre-generated rocks (ellipse shapes) scattered across the world
+Scanline overlay for CRT effect
+Agent figures:
+
+Human stick figures: circle head, neck, spine, shoulder bar, arms, legs
+Female agents: narrower shoulders, wider hips + hip crossbar
+Idle breathing/sway animation per agent (based on their ID for variation)
+Brightness = health (sick agents are dimmer)
+Name tag appears when close, activity shown when very close
+Controls:
+
+WASD — move forward/back/strafe
+Arrow keys — turn left/right
+Mouse click on canvas → pointer lock → move mouse to look
+E — speak with nearest agent (if within 9 world units)
+ESC — close chat / pause world
+In-world chat:
+
+Pressing E opens a floating terminal overlay at the bottom of the canvas
+Agent greets you based on their current mood (pre-written, no API call)
+You type as a traveler — mortal conversation, not divine
+Response streams from /api/agents/:id/speak
+ESC closes the chat box
+HUD:
+
+Top-left: region name + lat/lng coordinates
+Bottom: controls hint
+Crosshair in center
+Minimap in bottom-right (shows nearby agents as dots + player direction arrow)
+/chat — GOD_TERMINAL
+The divine communication interface:
+
+Left panel: agent list with two tabs — CONTACTED (prior conversations loaded from DB) and ALL (all living agents)
+Search bar to find agents by name
+Filter dropdowns (region, occupation, etc.)
+Each agent card shows: name, ID, occupation, region, age, PRIOR CONTACT badge if previously spoken to
+Right panel: chat interface when an agent is selected
+Full message history loaded from DB
+Latest agent message plays back with typewriter animation (14ms per character)
+Blinking cursor while streaming
+Input at bottom
+/discoveries — DISCOVERIES
+Grid of all discoveries made by agents:
+
+Each card shows: discovery name, type badge, description, discoverer name + region, date
+Types include: tool, medicine, philosophy, agriculture, navigation, etc.
+/politics — (via world politics route)
+World political/demographic breakdown:
+
+Religion distribution pie/bar
+Occupation distribution
+Region populations
+Mood distribution across the world
+/analysis — ANALYSIS
+Aggregate world analytics — population trends, health averages, event frequency charts.
+
+Key Architecture Decisions
+Contract-first API — OpenAPI spec lives in lib/api-spec. Orval generates React Query hooks and Zod schemas from it. Run pnpm --filter @workspace/api-spec run codegen after any spec change.
+
+All game state in DB — no in-memory agent state. The simulation reads from and writes to PostgreSQL every tick. This means the world persists across server restarts.
+
+SSE for AI streaming — both chat endpoints stream via Server-Sent Events. The client reads the stream and accumulates characters, displaying them in real-time.
+
+Two chat personas — God Terminal (persisted, worshipful) vs Mortal Speak (ephemeral, normal conversation). Same Claude model, completely different system prompts and UX.
+
+Deterministic world objects — the 900 trees and rocks in the 3D world are generated at module load using a seeded LCG random number generator (seed 987654). Same positions every time, no DB needed.
+
+Neighbour context in AI — when any agent is asked anything, the backend queries all agents within 8 lat/lng degrees and injects them into the system prompt. Agents can name their actual neighbours.
+
+Environment Variables Required
+Variable	Purpose
+DATABASE_URL	PostgreSQL connection string
+SESSION_SECRET	Express session signing key
+ANTHROPIC_API_KEY	Set automatically via Replit's Anthropic integration
+How to Run
+# Install dependencies
+pnpm install
+# Push DB schema (first time / after schema changes)
+pnpm --filter @workspace/db run push
+# Start API server (dev)
+pnpm --filter @workspace/api-server run dev
+# Start frontend (dev)
+pnpm --filter @workspace/world-sim run dev
+# Regenerate API types after OpenAPI spec changes
+pnpm --filter @workspace/api-spec run codegen
+
+Both services run through a shared reverse proxy — the API is on /api/* and the frontend is on /.
