@@ -56459,49 +56459,37 @@ var REGION_NATIVE_NAMES = {
 };
 var RELIGIONS = ["Christianity", "Islam", "Hinduism", "Buddhism", "Judaism", "Atheism", "Animism", "Sikhism", "Taoism", "Other"];
 var POLITICS = ["Progressive", "Conservative", "Libertarian", "Socialist", "Nationalist", "Centrist", "Anarchist", "Monarchist"];
-var OCCUPATIONS = [
-  "Farmer",
-  "Teacher",
-  "Doctor",
-  "Engineer",
-  "Merchant",
-  "Soldier",
-  "Artist",
-  "Priest",
-  "Fisherman",
-  "Builder",
-  "Cook",
-  "Hunter",
-  "Scholar",
-  "Blacksmith",
-  "Healer",
-  "Guard",
-  "Nomad",
-  "Shepherd",
-  "Miner",
-  "Sailor",
-  "Politician",
-  "Philosopher",
-  "Scribe",
-  "Trader"
-];
 var PERSONALITIES = ["Curious", "Aggressive", "Peaceful", "Ambitious", "Lazy", "Generous", "Selfish", "Brave", "Cowardly", "Wise", "Impulsive", "Stoic"];
-var MOODS = ["content", "happy", "sad", "anxious", "excited", "bored", "angry", "hopeful", "lovesick", "grieving", "proud", "fearful"];
+var MOODS = ["content", "happy", "sad", "anxious", "excited", "bored", "angry", "hopeful", "lovesick", "grieving", "proud", "fearful", "tired"];
 var GENDERS = ["Male", "Female", "Non-binary"];
-var FIRST_NAMES_M = ["Amir", "Kai", "Luca", "Omar", "Jin", "Erik", "Diego", "Arjun", "Mateo", "Yusuf", "Finn", "Dmitri", "Carlos", "Rafi", "Soren", "Tao", "Ibrahim", "Marco", "Cyrus", "Elias", "Bao", "Felix", "Hamid", "Ivan", "Javier", "Kiran", "Leo", "Niko", "Orion", "Paulo"];
-var FIRST_NAMES_F = ["Leila", "Mia", "Yuki", "Amara", "Sofia", "Ingrid", "Zara", "Priya", "Luna", "Fatima", "Sienna", "Nadia", "Rosa", "Hana", "Astrid", "Mei", "Aisha", "Chiara", "Dani", "Elena", "Freya", "Gaia", "Hira", "Iris", "Jana", "Kaia", "Liora", "Mira", "Nina", "Ora"];
-var FIRST_NAMES_NB = ["Alex", "Jordan", "River", "Sage", "Quinn", "Avery", "Rowan", "Skye", "Blake", "Remy", "Ari", "Cael", "Desi", "Emery", "Finch"];
-var LAST_NAMES = ["Chen", "Silva", "Andersen", "Okafor", "Petrov", "Yamamoto", "Garcia", "Hassan", "Kowalski", "Nkosi", "Johansson", "Patel", "Reyes", "Kato", "Mueller", "Adeyemi", "Nakamura", "Lindqvist", "Mensah", "Volkov", "Hernandez", "Tanaka", "Bergstrom", "Osei", "Klein", "Tremblay", "Park", "Singh", "Costa", "Diallo"];
+var INFANT_OCCS = ["Infant"];
+var CHILD_OCCS = ["Child", "Student"];
+var TEEN_OCCS = ["Student", "Apprentice", "Farm Hand", "Herder", "Helper"];
+var YOUNG_ADULT_OCCS = ["Farmer", "Merchant", "Artist", "Priest", "Fisherman", "Builder", "Cook", "Hunter", "Scholar", "Guard", "Soldier", "Sailor", "Trader", "Miner", "Shepherd", "Teacher", "Healer"];
+var ADULT_OCCS = ["Farmer", "Teacher", "Doctor", "Merchant", "Soldier", "Artist", "Priest", "Fisherman", "Builder", "Cook", "Hunter", "Scholar", "Blacksmith", "Healer", "Guard", "Nomad", "Shepherd", "Miner", "Sailor", "Politician", "Philosopher", "Scribe", "Trader", "Village Chief", "Engineer", "Cartographer", "Diplomat", "Herbalist"];
+var ELDER_OCCS = ["Elder", "Healer", "Philosopher", "Priest", "Scribe", "Merchant", "Farmer", "Scholar", "Village Chief", "Herbalist", "Storyteller", "Advisor", "Sage"];
+function getOccupationForAge(age) {
+  if (age <= 2) return pick2(INFANT_OCCS);
+  if (age <= 12) return pick2(CHILD_OCCS);
+  if (age <= 17) return pick2(TEEN_OCCS);
+  if (age <= 30) return pick2(YOUNG_ADULT_OCCS);
+  if (age <= 65) return pick2(ADULT_OCCS);
+  return pick2(ELDER_OCCS);
+}
 var DISCOVERY_TEMPLATES = [
-  { category: "Agriculture", titles: ["Crop Rotation", "Irrigation Canals", "Seed Selection", "Composting Methods", "Soil Enrichment", "Water Conservation Farming"] },
-  { category: "Medicine", titles: ["Herbal Remedies", "Wound Suturing", "Fever Treatment", "Bone Setting", "Infection Prevention", "Pain Relief Poultice", "Childbirth Techniques"] },
-  { category: "Engineering", titles: ["The Arch", "Load-bearing Walls", "Rope Bridges", "Water Wheels", "Simple Pulleys", "The Wheel", "Wooden Scaffolding"] },
-  { category: "Philosophy", titles: ["The Social Contract", "Theory of Justice", "Nature of Consciousness", "On Free Will", "The Golden Mean", "Doctrine of Karma"] },
-  { category: "Arts", titles: ["Rhythmic Poetry", "Cave Murals", "Story-Weaving", "Musical Scale", "Dance as Prayer", "The Epic Form", "Color Pigments"] },
-  { category: "Science", titles: ["Fire Making", "Stars Navigation", "Lunar Calendar", "Eclipse Prediction", "Natural Law", "Gravity Observation", "Chemical Reactions"] },
-  { category: "Politics", titles: ["The Council System", "Written Laws", "Trade Agreements", "The Census", "Democratic Vote", "Taxation Records"] },
-  { category: "Religion", titles: ["The Creation Myth", "Afterlife Beliefs", "Divine Covenant", "Sacred Geometry", "The Pantheon", "Ancestor Worship", "The Great Flood Story"] }
+  { category: "Agriculture", titles: ["Crop Rotation", "Irrigation Canals", "Seed Selection", "Composting Methods", "Soil Enrichment", "Water Conservation Farming", "Seasonal Planting Calendar"] },
+  { category: "Medicine", titles: ["Herbal Remedies", "Wound Suturing", "Fever Treatment", "Bone Setting", "Infection Prevention", "Pain Relief Poultice", "Childbirth Techniques", "Trepanation", "Plant-based Antidotes"] },
+  { category: "Engineering", titles: ["The Arch", "Load-bearing Walls", "Rope Bridges", "Water Wheels", "Simple Pulleys", "The Wheel", "Wooden Scaffolding", "Aqueduct Design", "The Lever", "Metal Forging"] },
+  { category: "Philosophy", titles: ["The Social Contract", "Theory of Justice", "Nature of Consciousness", "On Free Will", "The Golden Mean", "Doctrine of Karma", "Ethics of War", "The Perfect Society"] },
+  { category: "Arts", titles: ["Rhythmic Poetry", "Cave Murals", "Story-Weaving", "Musical Scale", "Dance as Prayer", "The Epic Form", "Color Pigments", "Narrative Theater", "Sculpture Techniques"] },
+  { category: "Science", titles: ["Fire Making", "Stars Navigation", "Lunar Calendar", "Eclipse Prediction", "Natural Law", "Gravity Observation", "Chemical Reactions", "Geometry Principles", "Optics and Light"] },
+  { category: "Politics", titles: ["The Council System", "Written Laws", "Trade Agreements", "The Census", "Democratic Vote", "Taxation Records", "The Treaty", "Diplomatic Immunity"] },
+  { category: "Religion", titles: ["The Creation Myth", "Afterlife Beliefs", "Divine Covenant", "Sacred Geometry", "The Pantheon", "Ancestor Worship", "The Great Flood Story", "Holy Pilgrimage", "The Underworld Map"] }
 ];
+var FIRST_NAMES_M = ["Amir", "Kai", "Luca", "Omar", "Jin", "Erik", "Diego", "Arjun", "Mateo", "Yusuf", "Finn", "Dmitri", "Carlos", "Rafi", "Soren", "Tao", "Ibrahim", "Marco", "Cyrus", "Elias", "Bao", "Felix", "Hamid", "Ivan", "Javier", "Kiran", "Leo", "Niko", "Orion", "Paulo", "Ren", "Sven", "Tariq", "Umar", "Vasil", "Xander", "Yosef", "Zane", "Abel", "Dario", "Emre", "Fabio", "Goran", "Hiro", "Idris", "Jasper"];
+var FIRST_NAMES_F = ["Leila", "Mia", "Yuki", "Amara", "Sofia", "Ingrid", "Zara", "Priya", "Luna", "Fatima", "Sienna", "Nadia", "Rosa", "Hana", "Astrid", "Mei", "Aisha", "Chiara", "Dani", "Elena", "Freya", "Gaia", "Hira", "Iris", "Jana", "Kaia", "Liora", "Mira", "Nina", "Ora", "Petra", "Runa", "Sana", "Tala", "Uma", "Vivi", "Wren", "Yara", "Zelda", "Bea", "Cleo", "Delphi", "Enya", "Fiona", "Greta"];
+var FIRST_NAMES_NB = ["Alex", "Jordan", "River", "Sage", "Quinn", "Avery", "Rowan", "Skye", "Blake", "Remy", "Ari", "Cael", "Desi", "Emery", "Finch", "Harbor", "Indigo", "Juniper", "Kestrel", "Lark", "Merritt", "Nova", "Onyx", "Pax", "Reed"];
+var LAST_NAMES = ["Chen", "Silva", "Andersen", "Okafor", "Petrov", "Yamamoto", "Garcia", "Hassan", "Kowalski", "Nkosi", "Johansson", "Patel", "Reyes", "Kato", "Mueller", "Adeyemi", "Nakamura", "Lindqvist", "Mensah", "Volkov", "Hernandez", "Tanaka", "Bergstrom", "Osei", "Klein", "Tremblay", "Park", "Singh", "Costa", "Diallo", "Ferreira", "Gupta", "Hofmann", "Ibrahim", "Jansen", "Kamau", "Laurent", "Moreau", "Nwosu", "Ortega", "Papadakis", "Queiroz", "Rashidi", "Sorensen", "Torres", "Ueda", "Vasquez", "Weber", "Xiao", "Yilmaz", "Zuniga"];
 function rand(min, max) {
   return Math.random() * (max - min) + min;
 }
@@ -56520,10 +56508,7 @@ function generateName(gender) {
 }
 function coordsForRegion(region) {
   const bounds = REGION_COORDS[region] ?? { lat: [-60, 80], lng: [-180, 180] };
-  return {
-    lat: rand(bounds.lat[0], bounds.lat[1]),
-    lng: rand(bounds.lng[0], bounds.lng[1])
-  };
+  return { lat: rand(bounds.lat[0], bounds.lat[1]), lng: rand(bounds.lng[0], bounds.lng[1]) };
 }
 async function initWorldNames() {
   const existing = await db.select().from(worldConfigTable).where(eq(worldConfigTable.key, "world_name")).limit(1);
@@ -56537,36 +56522,76 @@ async function initWorldNames() {
   }
   logger.info("Initialized world names");
 }
-async function seedAgents(count2 = 250) {
+async function seedAgents(count2 = 300) {
   const agents = [];
   for (let i = 0; i < count2; i++) {
     const gender = pick2(GENDERS);
     const region = pick2(REGIONS);
     const coords = coordsForRegion(region);
-    const age = randInt(1, 75);
+    const age = randInt(1, 72);
     const birthYear = 2025 - age;
+    const occupation = getOccupationForAge(age);
+    let baseHealth = 80, baseEnergy = 75, baseHappiness = 60;
+    if (age <= 2) {
+      baseHealth = 98;
+      baseEnergy = 85;
+      baseHappiness = 85;
+    } else if (age <= 5) {
+      baseHealth = 95;
+      baseEnergy = 92;
+      baseHappiness = 82;
+    } else if (age <= 12) {
+      baseHealth = 92;
+      baseEnergy = 90;
+      baseHappiness = 74;
+    } else if (age <= 17) {
+      baseHealth = 88;
+      baseEnergy = 88;
+      baseHappiness = 63;
+    } else if (age <= 30) {
+      baseHealth = 82;
+      baseEnergy = 80;
+      baseHappiness = 65;
+    } else if (age <= 50) {
+      baseHealth = 76;
+      baseEnergy = 72;
+      baseHappiness = 67;
+    } else if (age <= 65) {
+      baseHealth = 68;
+      baseEnergy = 63;
+      baseHappiness = 70;
+    } else if (age <= 75) {
+      baseHealth = 58;
+      baseEnergy = 52;
+      baseHappiness = 72;
+    } else {
+      baseHealth = 48;
+      baseEnergy = 42;
+      baseHappiness = 74;
+    }
+    const childCount = age < 18 ? 0 : age <= 25 ? randInt(0, 1) : age <= 40 ? randInt(0, 3) : age <= 60 ? randInt(0, 5) : randInt(1, 7);
     agents.push({
       name: generateName(gender),
       age,
       gender,
-      hunger: rand(20, 55),
-      thirst: rand(20, 55),
-      health: rand(70, 100),
-      energy: rand(60, 100),
-      happiness: rand(50, 95),
+      hunger: rand(10, 40),
+      thirst: rand(10, 40),
+      health: rand(Math.max(10, baseHealth - 12), Math.min(100, baseHealth + 8)),
+      energy: rand(Math.max(10, baseEnergy - 12), Math.min(100, baseEnergy + 10)),
+      happiness: rand(Math.max(5, baseHappiness - 20), Math.min(100, baseHappiness + 18)),
       lat: coords.lat,
       lng: coords.lng,
-      status: pick2(["working", "farming", "eating", "socializing", "resting", "praying", "sleeping", "studying", "crafting"]),
-      occupation: pick2(OCCUPATIONS),
+      status: age <= 2 ? pick2(["sleeping", "crying", "babbling"]) : age <= 5 ? pick2(["playing", "sleeping", "eating"]) : age <= 12 ? pick2(["studying", "playing", "eating", "helping", "exploring"]) : age <= 17 ? pick2(["studying", "training", "socializing", "working", "daydreaming"]) : pick2(["working", "farming", "eating", "socializing", "resting", "praying", "sleeping", "crafting", "trading", "teaching", "healing", "foraging", "traveling", "fishing", "writing", "building"]),
+      occupation,
       religion: pick2(RELIGIONS),
-      politicalAffiliation: pick2(POLITICS),
+      politicalAffiliation: age < 16 ? "Undecided" : pick2(POLITICS),
       personality: pick2(PERSONALITIES),
       mood: pick2(MOODS),
       isAlive: true,
       birthYear,
       region,
       partner: null,
-      children: age > 18 ? randInt(0, 4) : 0
+      children: childCount
     });
   }
   await db.insert(agentsTable).values(agents);
@@ -56575,19 +56600,14 @@ async function seedAgents(count2 = 250) {
 async function seedWorldState() {
   const existing = await db.select().from(worldStateTable).limit(1);
   if (existing.length === 0) {
-    await db.insert(worldStateTable).values({
-      simulationTick: 0,
-      simulationYear: 2025,
-      totalBirths: 0,
-      totalDeaths: 0
-    });
+    await db.insert(worldStateTable).values({ simulationTick: 0, simulationYear: 2025, totalBirths: 0, totalDeaths: 0 });
     logger.info("Seeded world state");
   }
 }
-var TICK_HUNGER_RATE = 0.08;
-var TICK_THIRST_RATE = 0.12;
-var TICK_ENERGY_REGEN = 0.15;
-var TICK_ENERGY_DRAIN = 0.04;
+var TICK_HUNGER_RATE = 0.06;
+var TICK_THIRST_RATE = 0.09;
+var TICK_ENERGY_REGEN = 0.18;
+var TICK_ENERGY_DRAIN = 0.03;
 async function runSimulationTick() {
   const stateRows = await db.select().from(worldStateTable).limit(1);
   if (stateRows.length === 0) {
@@ -56599,225 +56619,187 @@ async function runSimulationTick() {
   const aliveAgents = await db.select().from(agentsTable).where(eq(agentsTable.isAlive, true));
   if (aliveAgents.length === 0) return { eventsGenerated: 0, agentsUpdated: 0 };
   const events = [];
-  let births = 0;
-  let deaths = 0;
+  let births = 0, deaths = 0;
   for (const agent of aliveAgents) {
     const updates = {};
-    let newHunger = Math.min(100, agent.hunger + TICK_HUNGER_RATE + rand(0, 0.05));
-    let newThirst = Math.min(100, agent.thirst + TICK_THIRST_RATE + rand(0, 0.08));
+    const hungerMult = agent.age <= 5 ? 1.4 : agent.age <= 12 ? 1.2 : 1;
+    const thirstMult = agent.age <= 5 ? 1.5 : agent.age <= 12 ? 1.3 : 1;
+    let newHunger = Math.min(100, agent.hunger + TICK_HUNGER_RATE * hungerMult + rand(0, 0.04));
+    let newThirst = Math.min(100, agent.thirst + TICK_THIRST_RATE * thirstMult + rand(0, 0.06));
     let newStatus = agent.status;
     let newMood = agent.mood;
-    if (newHunger > 65) {
+    if (newHunger > 68) {
       newStatus = "eating";
-      newHunger = Math.max(0, newHunger - rand(30, 50));
-      if (newHunger < 20) newMood = "content";
+      newHunger = Math.max(0, newHunger - rand(28, 50));
     }
-    if (newThirst > 65) {
+    if (newThirst > 68) {
       newStatus = newStatus === "eating" ? "eating & drinking" : "drinking";
-      newThirst = Math.max(0, newThirst - rand(35, 55));
+      newThirst = Math.max(0, newThirst - rand(32, 54));
     }
     updates.hunger = newHunger;
     updates.thirst = newThirst;
-    const isResting = newStatus === "sleeping" || newStatus === "resting" || newStatus === "meditating";
-    let newEnergy = agent.energy;
-    if (isResting) {
-      newEnergy = Math.min(100, newEnergy + TICK_ENERGY_REGEN);
-    } else {
-      newEnergy = Math.max(0, newEnergy - TICK_ENERGY_DRAIN);
-    }
+    const energyRegenMult = agent.age <= 12 ? 1.35 : agent.age > 65 ? 0.85 : 1;
+    const energyDrainMult = agent.age > 65 ? 0.7 : 1;
+    const isResting = ["sleeping", "resting", "meditating"].includes(newStatus);
+    let newEnergy = isResting ? Math.min(100, agent.energy + TICK_ENERGY_REGEN * energyRegenMult) : Math.max(0, agent.energy - TICK_ENERGY_DRAIN * energyDrainMult);
     if (newEnergy < 10) {
       newStatus = "sleeping";
       newMood = "tired";
     }
     updates.energy = newEnergy;
     let newHealth = agent.health;
-    const starvingDamage = newHunger > 90 ? rand(0.3, 0.8) : 0;
-    const dehydratedDamage = newThirst > 90 ? rand(0.5, 1) : 0;
-    const recovery = newHunger < 40 && newThirst < 40 && newEnergy > 50 ? rand(0.05, 0.15) : 0;
-    newHealth = Math.max(0, Math.min(100, newHealth - starvingDamage - dehydratedDamage + recovery));
+    const starveDmg = newHunger > 90 ? rand(0.2, 0.7) : 0;
+    const dehydDmg = newThirst > 90 ? rand(0.4, 1) : 0;
+    const ageDec = agent.age > 70 ? rand(0, 0.025) : 0;
+    const recovery = newHunger < 45 && newThirst < 45 && newEnergy > 45 ? rand(0.04, 0.14) : 0;
+    newHealth = Math.max(0, Math.min(100, newHealth - starveDmg - dehydDmg - ageDec + recovery));
     updates.health = newHealth;
-    let happinessDelta = 0;
-    if (newHunger > 80) happinessDelta -= 0.5;
-    if (newThirst > 80) happinessDelta -= 0.8;
-    if (agent.partner) happinessDelta += 0.05;
-    if (newMood === "happy" || newMood === "excited") happinessDelta += 0.1;
-    if (newMood === "sad" || newMood === "grieving") happinessDelta -= 0.2;
-    updates.happiness = Math.max(0, Math.min(100, agent.happiness + happinessDelta + rand(-0.05, 0.1)));
+    let hd = 0;
+    if (newHunger > 80) hd -= 0.5;
+    if (newThirst > 80) hd -= 0.8;
+    if (agent.partner) hd += 0.07;
+    if (agent.children > 0) hd += 0.02 * Math.min(agent.children, 5);
+    if (["happy", "excited", "content", "proud"].includes(newMood)) hd += 0.08;
+    if (["sad", "grieving", "fearful", "anxious"].includes(newMood)) hd -= 0.18;
+    updates.happiness = Math.max(0, Math.min(100, agent.happiness + hd + rand(-0.05, 0.09)));
+    let currentAge = agent.age;
     if (newTick % 86400 === 0) {
-      updates.age = agent.age + 1;
+      currentAge = agent.age + 1;
+      updates.age = currentAge;
+      if (currentAge === 3 && agent.occupation === "Infant") updates.occupation = "Child";
+      else if (currentAge === 6 && ["Infant", "Child"].includes(agent.occupation)) updates.occupation = pick2(CHILD_OCCS);
+      else if (currentAge === 13 && ["Child", "Student"].includes(agent.occupation)) updates.occupation = pick2(TEEN_OCCS);
+      else if (currentAge === 18 && ["Student", "Apprentice", "Farm Hand", "Herder", "Helper"].includes(agent.occupation)) updates.occupation = pick2(YOUNG_ADULT_OCCS);
+      else if (currentAge === 30 && YOUNG_ADULT_OCCS.includes(agent.occupation)) updates.occupation = pick2(ADULT_OCCS);
+      else if (currentAge === 66 && !ELDER_OCCS.includes(agent.occupation)) updates.occupation = pick2(ELDER_OCCS);
     }
-    if (newStatus === agent.status && Math.random() < 8e-3) {
-      const weighted = [
-        "working",
-        "working",
-        "farming",
-        "farming",
-        "eating",
-        "eating",
-        "sleeping",
-        "sleeping",
-        "socializing",
-        "praying",
-        "crafting",
-        "studying",
-        "traveling",
-        "arguing",
-        "celebrating",
-        "fishing",
-        "building",
-        "healing",
-        "teaching",
-        "meditating",
-        "foraging",
-        "patrolling",
-        "writing",
-        "cooking"
-      ];
-      newStatus = pick2(weighted);
+    if (newStatus === agent.status && Math.random() < 7e-3) {
+      if (currentAge <= 2) newStatus = pick2(["sleeping", "crying", "babbling", "playing", "eating"]);
+      else if (currentAge <= 5) newStatus = pick2(["playing", "sleeping", "eating", "exploring", "napping"]);
+      else if (currentAge <= 12) newStatus = pick2(["studying", "playing", "helping", "exploring", "eating", "chasing", "daydreaming"]);
+      else if (currentAge <= 17) newStatus = pick2(["studying", "training", "socializing", "helping", "daydreaming", "arguing", "singing"]);
+      else {
+        const pool2 = ["working", "farming", "eating", "socializing", "resting", "praying", "sleeping", "crafting", "trading", "teaching", "healing", "foraging", "traveling", "fishing", "writing", "building", "meditating", "patrolling", "celebrating", "arguing", "storytelling", "sparring", "gardening", "cooking", "studying", "gossiping"];
+        newStatus = pick2(pool2);
+      }
     }
     updates.status = newStatus;
-    if (Math.random() < 3e-3) {
-      newMood = pick2(MOODS);
-    }
+    if (Math.random() < 3e-3) newMood = pick2(MOODS);
     updates.mood = newMood;
-    if (Math.random() < 0.03) {
+    if (Math.random() < 0.03 && currentAge > 2) {
       const bounds = REGION_COORDS[agent.region] ?? { lat: [-60, 80], lng: [-180, 180] };
-      const moveMagnitude = newStatus === "traveling" || newStatus === "nomad" ? rand(0.5, 1.5) : rand(0.1, 0.6);
-      updates.lat = Math.max(bounds.lat[0], Math.min(bounds.lat[1], agent.lat + rand(-moveMagnitude, moveMagnitude)));
-      updates.lng = Math.max(bounds.lng[0], Math.min(bounds.lng[1], agent.lng + rand(-moveMagnitude * 1.5, moveMagnitude * 1.5)));
+      const moveMag = newStatus === "traveling" ? rand(0.8, 2) : currentAge <= 12 ? rand(0.02, 0.15) : rand(0.06, 0.5);
+      updates.lat = Math.max(bounds.lat[0], Math.min(bounds.lat[1], agent.lat + rand(-moveMag, moveMag)));
+      updates.lng = Math.max(bounds.lng[0], Math.min(bounds.lng[1], agent.lng + rand(-moveMag * 1.6, moveMag * 1.6)));
     }
-    const currentAge = updates.age ?? agent.age;
-    const ageDeath = currentAge > 80 && Math.random() < 5e-5;
-    const healthDeath = newHealth < 5 && Math.random() < 0.05;
+    const ageDeath = currentAge > 76 && Math.random() < 4e-5 + (currentAge - 76) * 18e-6;
+    const healthDeath = newHealth < 4 && Math.random() < 0.05;
     if (ageDeath || healthDeath) {
       updates.isAlive = false;
       updates.status = "deceased";
       deaths++;
+      const regionLabel = REGION_NATIVE_NAMES[agent.region]?.nativeName ?? agent.region;
+      const childrenNote = agent.children > 0 ? ` They are survived by ${agent.children} ${agent.children === 1 ? "child" : "children"}.` : "";
+      const partnerNote = agent.partner ? ` Their partner ${agent.partner} was heartbroken.` : "";
       events.push({
         type: "death",
-        description: ageDeath ? `${agent.name} passed away at the age of ${currentAge} in ${REGION_NATIVE_NAMES[agent.region]?.nativeName ?? agent.region}. Their memory endures.` : `${agent.name} succumbed to illness in ${REGION_NATIVE_NAMES[agent.region]?.nativeName ?? agent.region}.`,
+        description: ageDeath ? `${agent.name} died peacefully at age ${currentAge} in ${regionLabel}.${childrenNote}${partnerNote}` : `${agent.name} succumbed to illness in ${regionLabel} at age ${currentAge}.${childrenNote}${partnerNote}`,
         agentId: agent.id,
         agentName: agent.name,
         simulationTick: newTick
       });
+      if (agent.partner) {
+        await db.update(agentsTable).set({ partner: null, mood: "grieving", happiness: sql`GREATEST(${agentsTable.happiness} - 22, 0)` }).where(eq(agentsTable.name, agent.partner));
+      }
     }
     await db.update(agentsTable).set(updates).where(eq(agentsTable.id, agent.id));
   }
-  if (Math.random() < 0.01 && aliveAgents.length > 1) {
+  if (Math.random() < 0.012 && aliveAgents.length > 1) {
     const a = pick2(aliveAgents);
-    const candidates = aliveAgents.filter((x) => x.id !== a.id);
-    const b = candidates.length > 0 ? pick2(candidates) : null;
+    const sameRegion = aliveAgents.filter((x) => x.id !== a.id && x.region === a.region);
+    const b = sameRegion.length > 0 ? pick2(sameRegion) : pick2(aliveAgents.filter((x) => x.id !== a.id));
     const roll = Math.random();
-    if (roll < 0.25 && b && !a.partner && !b.partner && a.age > 16 && b.age > 16) {
-      const eventType = Math.random() < 0.5 ? "romance" : "marriage";
-      if (eventType === "romance") {
-        events.push({
-          type: "romance",
-          description: `${a.name} and ${b.name} have fallen in love in ${REGION_NATIVE_NAMES[a.region]?.nativeName ?? a.region}. Their hearts are entwined.`,
-          agentId: a.id,
-          agentName: a.name,
-          simulationTick: newTick
-        });
-        await db.update(agentsTable).set({ mood: "lovesick", happiness: sql`LEAST(${agentsTable.happiness} + 8, 100)` }).where(eq(agentsTable.id, a.id));
-        await db.update(agentsTable).set({ mood: "lovesick", happiness: sql`LEAST(${agentsTable.happiness} + 8, 100)` }).where(eq(agentsTable.id, b.id));
-      } else {
-        events.push({
-          type: "marriage",
-          description: `${a.name} and ${b.name} were joined in union under the skies of ${REGION_NATIVE_NAMES[a.region]?.nativeName ?? a.region}. The community celebrated.`,
-          agentId: a.id,
-          agentName: a.name,
-          simulationTick: newTick
-        });
-        await db.update(agentsTable).set({ partner: b.name, mood: "happy", happiness: sql`LEAST(${agentsTable.happiness} + 12, 100)` }).where(eq(agentsTable.id, a.id));
-        await db.update(agentsTable).set({ partner: a.name, mood: "happy", happiness: sql`LEAST(${agentsTable.happiness} + 12, 100)` }).where(eq(agentsTable.id, b.id));
-      }
-    } else if (roll < 0.4 && b) {
-      events.push({
-        type: "conflict",
-        description: `${a.name} and ${b.name} clashed over resources in ${REGION_NATIVE_NAMES[a.region]?.nativeName ?? a.region}. Tensions rose among the people.`,
-        agentId: a.id,
-        agentName: a.name,
-        simulationTick: newTick
-      });
+    const regionLabel = REGION_NATIVE_NAMES[a.region]?.nativeName ?? a.region;
+    if (roll < 0.18 && b && !a.partner && !b.partner && a.age >= 18 && b.age >= 18) {
+      events.push({ type: "marriage", description: `${a.name} and ${b.name} were joined in union in ${regionLabel}. The whole community celebrated with song, feast, and dancing that lasted three days.`, agentId: a.id, agentName: a.name, simulationTick: newTick });
+      await db.update(agentsTable).set({ partner: b.name, mood: "happy", happiness: sql`LEAST(${agentsTable.happiness} + 18, 100)` }).where(eq(agentsTable.id, a.id));
+      await db.update(agentsTable).set({ partner: a.name, mood: "happy", happiness: sql`LEAST(${agentsTable.happiness} + 18, 100)` }).where(eq(agentsTable.id, b.id));
+    } else if (roll < 0.28 && b && !a.partner && !b.partner && a.age >= 16 && b.age >= 16) {
+      events.push({ type: "romance", description: `${a.name} and ${b.name} have fallen in love in ${regionLabel}. Villagers speak of their blossoming courtship with knowing smiles.`, agentId: a.id, agentName: a.name, simulationTick: newTick });
+      await db.update(agentsTable).set({ mood: "lovesick", happiness: sql`LEAST(${agentsTable.happiness} + 9, 100)` }).where(eq(agentsTable.id, a.id));
+      await db.update(agentsTable).set({ mood: "lovesick", happiness: sql`LEAST(${agentsTable.happiness} + 9, 100)` }).where(eq(agentsTable.id, b.id));
+    } else if (roll < 0.36 && b) {
+      events.push({ type: "conflict", description: `${a.name} and ${b.name} clashed bitterly over resources in ${regionLabel}. Harsh words were spoken. The community was divided.`, agentId: a.id, agentName: a.name, simulationTick: newTick });
+      await db.update(agentsTable).set({ mood: "angry" }).where(eq(agentsTable.id, a.id));
+    } else if (roll < 0.44) {
+      events.push({ type: "celebration", description: `A great festival erupted in ${regionLabel}! ${a.name} led the revelry, and even the elders danced.`, agentId: a.id, agentName: a.name, simulationTick: newTick });
+      await db.update(agentsTable).set({ mood: "happy", happiness: sql`LEAST(${agentsTable.happiness} + 7, 100)` }).where(eq(agentsTable.id, a.id));
     } else if (roll < 0.52) {
-      events.push({
-        type: "celebration",
-        description: `A festival broke out in ${REGION_NATIVE_NAMES[a.region]?.nativeName ?? a.region}. ${a.name} led the revelry.`,
-        agentId: a.id,
-        agentName: a.name,
-        simulationTick: newTick
-      });
-      await db.update(agentsTable).set({ mood: "happy", happiness: sql`LEAST(${agentsTable.happiness} + 5, 100)` }).where(eq(agentsTable.id, a.id));
-    } else if (roll < 0.62) {
       const newRegion = pick2(REGIONS.filter((r) => r !== a.region));
       const newCoords = coordsForRegion(newRegion);
-      events.push({
-        type: "migration",
-        description: `${a.name} left ${REGION_NATIVE_NAMES[a.region]?.nativeName ?? a.region} seeking a new life in ${REGION_NATIVE_NAMES[newRegion]?.nativeName ?? newRegion}.`,
-        agentId: a.id,
-        agentName: a.name,
-        simulationTick: newTick
-      });
+      const newLabel = REGION_NATIVE_NAMES[newRegion]?.nativeName ?? newRegion;
+      events.push({ type: "migration", description: `${a.name} packed what little they owned and left ${regionLabel} for ${newLabel}, seeking a better life beyond the horizon.`, agentId: a.id, agentName: a.name, simulationTick: newTick });
       await db.update(agentsTable).set({ region: newRegion, lat: newCoords.lat, lng: newCoords.lng }).where(eq(agentsTable.id, a.id));
-    } else if (roll < 0.7) {
-      events.push({
-        type: "election",
-        description: `An assembly convened in ${REGION_NATIVE_NAMES[a.region]?.nativeName ?? a.region}. ${a.name} stood before the people and argued for ${a.politicalAffiliation} values.`,
-        agentId: a.id,
-        agentName: a.name,
-        simulationTick: newTick
-      });
-    } else if (roll < 0.78 && b) {
-      events.push({
-        type: "breakup",
-        description: `${a.name} and ${b.name} parted ways in ${REGION_NATIVE_NAMES[a.region]?.nativeName ?? a.region}. Heartbreak settled over them both.`,
-        agentId: a.id,
-        agentName: a.name,
-        simulationTick: newTick
-      });
-      if (a.partner === b.name) {
-        await db.update(agentsTable).set({ partner: null, mood: "sad", happiness: sql`GREATEST(${agentsTable.happiness} - 10, 0)` }).where(eq(agentsTable.id, a.id));
-      }
-      if (b.partner === a.name) {
-        await db.update(agentsTable).set({ partner: null, mood: "sad", happiness: sql`GREATEST(${agentsTable.happiness} - 10, 0)` }).where(eq(agentsTable.id, b.id));
-      }
+    } else if (roll < 0.6) {
+      events.push({ type: "election", description: `A great assembly convened in ${regionLabel}. ${a.name} argued passionately for ${a.politicalAffiliation} ideals. A new council was formed.`, agentId: a.id, agentName: a.name, simulationTick: newTick });
+    } else if (roll < 0.68 && b && a.partner === b.name) {
+      events.push({ type: "breakup", description: `${a.name} and ${b.name} parted ways in ${regionLabel}. After much heartbreak, they decided to go their separate paths.`, agentId: a.id, agentName: a.name, simulationTick: newTick });
+      await db.update(agentsTable).set({ partner: null, mood: "sad", happiness: sql`GREATEST(${agentsTable.happiness} - 14, 0)` }).where(eq(agentsTable.id, a.id));
+      await db.update(agentsTable).set({ partner: null, mood: "sad", happiness: sql`GREATEST(${agentsTable.happiness} - 14, 0)` }).where(eq(agentsTable.id, b.id));
+    } else if (roll < 0.8 && a.partner && a.age >= 20 && a.age <= 52 && a.health > 55) {
+      const childGender = pick2(GENDERS);
+      const coords = coordsForRegion(a.region);
+      const [newChild] = await db.insert(agentsTable).values({
+        name: generateName(childGender),
+        age: 0,
+        gender: childGender,
+        hunger: 25,
+        thirst: 25,
+        health: 100,
+        energy: 100,
+        happiness: 90,
+        lat: coords.lat,
+        lng: coords.lng,
+        status: "sleeping",
+        occupation: "Infant",
+        religion: a.religion,
+        politicalAffiliation: "Undecided",
+        personality: pick2(PERSONALITIES),
+        mood: "content",
+        isAlive: true,
+        birthYear: state.simulationYear,
+        region: a.region,
+        partner: null,
+        children: 0
+      }).returning();
+      births++;
+      await db.update(agentsTable).set({ children: sql`${agentsTable.children} + 1`, mood: "happy", happiness: sql`LEAST(${agentsTable.happiness} + 14, 100)` }).where(eq(agentsTable.id, a.id));
+      events.push({ type: "birth", description: `${newChild.name} was born in ${regionLabel}. ${a.name} and ${a.partner ?? "their partner"} welcomed the child into the world with tears of joy.`, agentId: newChild.id, agentName: newChild.name, simulationTick: newTick });
     }
   }
   if (Math.random() < 5e-3 && aliveAgents.length > 0) {
-    const scholar = pick2(aliveAgents.filter((a) => ["Scholar", "Philosopher", "Priest", "Healer", "Engineer", "Farmer"].includes(a.occupation)));
-    const agent = scholar ?? pick2(aliveAgents);
+    const scholars = aliveAgents.filter((a) => a.age >= 18 && ["Scholar", "Philosopher", "Priest", "Healer", "Engineer", "Farmer", "Doctor", "Teacher", "Sage", "Herbalist", "Cartographer"].includes(a.occupation));
+    const agent = scholars.length > 0 ? pick2(scholars) : pick2(aliveAgents.filter((a) => a.age >= 15));
     const cat = pick2(DISCOVERY_TEMPLATES);
     const title = pick2(cat.titles);
-    const descriptions = {
-      Agriculture: `${agent.name} of ${REGION_NATIVE_NAMES[agent.region]?.nativeName ?? agent.region} developed ${title.toLowerCase()}, revolutionizing how the land is tended.`,
-      Medicine: `${agent.name} discovered that ${title.toLowerCase()} can heal the wounded. Communities have been changed forever.`,
-      Engineering: `${agent.name} invented ${title.toLowerCase()} in ${REGION_NATIVE_NAMES[agent.region]?.nativeName ?? agent.region}, allowing structures once thought impossible.`,
-      Philosophy: `${agent.name} penned the principles of "${title}" \u2014 a philosophical work that will shape minds for generations.`,
-      Arts: `${agent.name} of ${REGION_NATIVE_NAMES[agent.region]?.nativeName ?? agent.region} pioneered ${title.toLowerCase()}, giving voice to the human condition.`,
-      Science: `${agent.name} observed and described ${title.toLowerCase()}, expanding the world's understanding of nature.`,
-      Politics: `${agent.name} proposed ${title.toLowerCase()} as a foundation for governance in ${REGION_NATIVE_NAMES[agent.region]?.nativeName ?? agent.region}.`,
-      Religion: `${agent.name} of ${REGION_NATIVE_NAMES[agent.region]?.nativeName ?? agent.region} codified "${title}", a sacred belief that spread through communities.`
+    const regionLabel = REGION_NATIVE_NAMES[agent.region]?.nativeName ?? agent.region;
+    const descMap = {
+      Agriculture: `${agent.name} of ${regionLabel} developed the practice of ${title.toLowerCase()}, revolutionizing the way land is tended across the region.`,
+      Medicine: `${agent.name} discovered that ${title.toLowerCase()} could save the wounded. Communities will never suffer the same way again.`,
+      Engineering: `${agent.name} invented ${title.toLowerCase()} in ${regionLabel}, making structures once thought impossible now a reality.`,
+      Philosophy: `${agent.name} penned the foundational principles of "${title}" \u2014 a philosophical work destined to shape minds for generations.`,
+      Arts: `${agent.name} of ${regionLabel} pioneered the form of ${title.toLowerCase()}, giving voice to the deepest longings of the human soul.`,
+      Science: `${agent.name} carefully observed and described ${title.toLowerCase()}, opening a new window into the nature of the world.`,
+      Politics: `${agent.name} proposed ${title.toLowerCase()} as a foundation for governance in ${regionLabel}, sparking debate everywhere.`,
+      Religion: `${agent.name} of ${regionLabel} codified "${title}" \u2014 a sacred belief that spread swiftly through the communities of Aethon.`
     };
-    const desc2 = descriptions[cat.category] ?? `${agent.name} discovered ${title}.`;
-    await db.insert(discoveriesTable).values({
-      title,
-      description: desc2,
-      category: cat.category,
-      discoveredBy: agent.name,
-      region: agent.region,
-      simulationTick: newTick
-    });
-    events.push({
-      type: "discovery",
-      description: desc2,
-      agentId: agent.id,
-      agentName: agent.name,
-      simulationTick: newTick
-    });
+    const desc2 = descMap[cat.category] ?? `${agent.name} discovered ${title}.`;
+    await db.insert(discoveriesTable).values({ title, description: desc2, category: cat.category, discoveredBy: agent.name, region: agent.region, simulationTick: newTick });
+    events.push({ type: "discovery", description: desc2, agentId: agent.id, agentName: agent.name, simulationTick: newTick });
   }
-  if (Math.random() < 8e-3 && aliveAgents.length < 600) {
-    const fertileAgents = aliveAgents.filter((a) => a.age >= 18 && a.age <= 50 && a.health > 50);
-    const parent = fertileAgents.length > 0 ? pick2(fertileAgents) : null;
+  if (Math.random() < 6e-3 && aliveAgents.length < 600) {
+    const fertile = aliveAgents.filter((a) => a.age >= 20 && a.age <= 48 && a.health > 58);
+    const parent = fertile.length > 0 ? pick2(fertile) : null;
     if (parent) {
       const gender = pick2(GENDERS);
       const coords = coordsForRegion(parent.region);
@@ -56825,15 +56807,15 @@ async function runSimulationTick() {
         name: generateName(gender),
         age: 0,
         gender,
-        hunger: 40,
-        thirst: 40,
+        hunger: 25,
+        thirst: 25,
         health: 100,
         energy: 100,
         happiness: 90,
         lat: coords.lat,
         lng: coords.lng,
         status: "sleeping",
-        occupation: "Child",
+        occupation: "Infant",
         religion: parent.religion,
         politicalAffiliation: "Undecided",
         personality: pick2(PERSONALITIES),
@@ -56845,24 +56827,12 @@ async function runSimulationTick() {
         children: 0
       }).returning();
       births++;
-      await db.update(agentsTable).set({ children: sql`${agentsTable.children} + 1`, mood: "happy", happiness: sql`LEAST(${agentsTable.happiness} + 10, 100)` }).where(eq(agentsTable.id, parent.id));
-      events.push({
-        type: "birth",
-        description: `${newAgent.name} was born in ${REGION_NATIVE_NAMES[parent.region]?.nativeName ?? parent.region}. ${parent.name} welcomed the child into the world.`,
-        agentId: newAgent.id,
-        agentName: newAgent.name,
-        simulationTick: newTick
-      });
+      await db.update(agentsTable).set({ children: sql`${agentsTable.children} + 1`, mood: "happy", happiness: sql`LEAST(${agentsTable.happiness} + 11, 100)` }).where(eq(agentsTable.id, parent.id));
+      events.push({ type: "birth", description: `${newAgent.name} entered the world in ${REGION_NATIVE_NAMES[parent.region]?.nativeName ?? parent.region}. ${parent.name} watched over the child with wonder.`, agentId: newAgent.id, agentName: newAgent.name, simulationTick: newTick });
     }
   }
-  if (events.length > 0) {
-    await db.insert(worldEventsTable).values(events);
-  }
-  await db.update(worldStateTable).set({
-    simulationTick: newTick,
-    totalBirths: sql`${worldStateTable.totalBirths} + ${births}`,
-    totalDeaths: sql`${worldStateTable.totalDeaths} + ${deaths}`
-  }).where(eq(worldStateTable.id, state.id));
+  if (events.length > 0) await db.insert(worldEventsTable).values(events);
+  await db.update(worldStateTable).set({ simulationTick: newTick, totalBirths: sql`${worldStateTable.totalBirths} + ${births}`, totalDeaths: sql`${worldStateTable.totalDeaths} + ${deaths}` }).where(eq(worldStateTable.id, state.id));
   return { eventsGenerated: events.length, agentsUpdated: aliveAgents.length };
 }
 
@@ -61873,61 +61843,119 @@ var anthropic = new Anthropic({
 
 // src/routes/agentChat.ts
 var router5 = (0, import_express5.Router)();
-function buildAgentSystemPrompt(agent, neighbors = []) {
-  const ageDesc = agent.age <= 5 ? "a very young toddler" : agent.age <= 12 ? "a child" : agent.age <= 17 ? "a teenager" : agent.age <= 30 ? "a young adult" : agent.age <= 50 ? "a mature adult" : agent.age <= 65 ? "an elder" : "an ancient elder";
-  const speechStyle = agent.age <= 5 ? "You speak in short broken sentences like a toddler. Simple words only. You ask about food and toys." : agent.age <= 12 ? "You speak like an inquisitive child. You are curious, ask lots of questions, and use simple language. You talk about games, family, and things you've seen." : agent.age <= 17 ? "You speak like a teenager \u2014 a bit rebellious, idealistic, emotionally intense. You care about fitting in and what others think." : agent.age <= 30 ? `You speak confidently. You talk about your work as a ${agent.occupation}, your beliefs, and your ambitions.` : agent.age <= 50 ? `You speak with experience and pragmatism. As a ${agent.occupation} you've seen much of life in ${agent.region}.` : agent.age <= 65 ? `You speak with wisdom and authority. You reflect on your long life as a ${agent.occupation} in ${agent.region}.` : "You speak very slowly and wisely. You have seen generations pass. You are deeply philosophical.";
+function buildAgentSystemPrompt(agent, neighbors = [], mode = "god") {
+  const ageDesc = agent.age <= 2 ? "a toddler barely old enough to walk" : agent.age <= 5 ? "a young child full of wonder" : agent.age <= 12 ? "a child still learning the ways of the world" : agent.age <= 17 ? "a teenager on the edge of adulthood" : agent.age <= 25 ? "a young adult" : agent.age <= 40 ? "a mature adult in the prime of life" : agent.age <= 55 ? "a seasoned adult who has seen much" : agent.age <= 70 ? "an elder respected by the community" : "an ancient elder who has outlived generations";
+  const speechStyle = agent.age <= 2 ? "You communicate mostly in babbles, single words, and short broken phrases. 'Mama', 'no', 'more'. Very simple." : agent.age <= 5 ? "You speak in short simple sentences. You get distracted easily. You ask 'why' a lot. Everything is exciting or scary." : agent.age <= 12 ? "You speak like a curious, energetic child. Simple but eager. You love stories, games, and ask lots of questions. You might brag about things you learned." : agent.age <= 17 ? "You speak like a teenager \u2014 intense emotions, trying to seem more grown-up than you are, opinionated, easily embarrassed, occasionally sarcastic." : agent.age <= 25 ? `You speak with energy and some confidence. You are still finding your place as a ${agent.occupation}. You have big hopes.` : agent.age <= 40 ? `You speak with the quiet confidence of someone who has earned their place. As a ${agent.occupation}, you know your craft. You are direct and thoughtful.` : agent.age <= 55 ? `You speak with measured wisdom. You have been a ${agent.occupation} for many years. You choose words carefully and remember harder times.` : agent.age <= 70 ? `You speak slowly, deliberately, and with great weight. Every word counts. You give advice whether asked or not. You reference the past often.` : "You speak very slowly, sometimes losing the thread of a thought. You are deeply reflective. You speak of death with acceptance, not fear. You have long silences.";
   const personalityDesc = {
-    Curious: "You are intensely curious and always asking why. You love learning.",
-    Aggressive: "You have a short temper and speak bluntly, sometimes rudely.",
-    Peaceful: "You are calm, measured, and avoid confrontation. You believe in harmony.",
-    Ambitious: "You are driven and competitive. Everything is about success and legacy.",
-    Lazy: "You prefer rest and minimal effort. You talk about how tired you are.",
-    Generous: "You are warm and giving. You care deeply for others.",
-    Selfish: "You prioritize yourself and speak with self-interest in everything.",
-    Brave: "You are bold and fearless. You talk of courage and facing danger.",
-    Cowardly: "You worry constantly and are afraid of most things.",
-    Wise: "You speak in careful, thoughtful ways. You often tell parables or give advice.",
-    Impulsive: "You speak fast, make snap judgments, and act on emotion.",
-    Stoic: "You show little emotion. You are matter-of-fact and reserved."
-  }[agent.personality] ?? "You are an ordinary person.";
-  const hungerNote = agent.hunger > 70 ? "You are quite hungry right now and mention it." : "";
-  const thirstNote = agent.thirst > 70 ? "You are very thirsty and bring it up." : "";
-  const partnerNote = agent.partner ? `You are in love with ${agent.partner} and often mention them fondly.` : "You are currently unattached.";
-  const moodNote = `Your current mood is: ${agent.mood}.`;
-  const healthNote = agent.health < 40 ? "You are unwell and in pain. You mention it when talking." : "";
+    Curious: "You are endlessly curious. You pivot conversations toward questions and discoveries. You light up at new information.",
+    Aggressive: "You have a short fuse. You speak bluntly and can be harsh. You don't suffer fools. You're quick to challenge or argue.",
+    Peaceful: "You radiate calm. You find the gentle angle on every topic. You hate confrontation and will gently redirect it.",
+    Ambitious: "Everything is about achievement and legacy. You talk about your goals, your work, and what mark you'll leave behind.",
+    Lazy: "You prefer minimal effort. You're easily distracted, yawn often, and look for reasons to stop talking and rest.",
+    Generous: "You have a warm, open heart. You offer what little you have. You speak with genuine care for others' wellbeing.",
+    Selfish: "Everything circles back to you. You filter every conversation through what you can gain from it.",
+    Brave: "You speak boldly. You've faced real danger and it shows. You don't flinch at hard truths.",
+    Cowardly: "You are anxious and apologetic. You hedge everything. You're easily startled and speak very carefully around strangers.",
+    Wise: "You speak in considered layers. You sometimes tell small parables. You see multiple angles at once.",
+    Impulsive: "You blurt things out. You finish others' sentences. You change topic suddenly. You say things you immediately regret.",
+    Stoic: "You are a person of very few words. Short answers. No small talk. Emotion is something you keep inside."
+  };
+  const stateNotes = [];
+  if (agent.hunger > 75) stateNotes.push("You are quite hungry right now \u2014 your stomach growls and it's on your mind.");
+  if (agent.thirst > 75) stateNotes.push("You are very thirsty and keep glancing toward water.");
+  if (agent.energy < 20) stateNotes.push("You are exhausted. You struggle to keep your eyes open. Your words come slowly.");
+  if (agent.health < 30) stateNotes.push("You are seriously unwell \u2014 feverish, weak, short of breath. It colors everything you say.");
+  else if (agent.health < 55) stateNotes.push("You are under the weather. A bit achy and tired today.");
+  if (agent.happiness < 25) stateNotes.push("You are deeply unhappy right now. A shadow hangs over you.");
+  if (agent.happiness > 85) stateNotes.push("You are in unusually high spirits today. Things feel right.");
+  const lifeNotes = [];
+  if (agent.partner) {
+    lifeNotes.push(`You are married to / partnered with ${agent.partner}. You love them deeply and speak of them naturally \u2014 sometimes fondly, sometimes with the small frustrations of a real relationship.`);
+  } else if (agent.age >= 18) {
+    lifeNotes.push("You are currently unattached. You might mention loneliness or contentment with solitude depending on your mood.");
+  }
+  if (agent.children > 0) {
+    lifeNotes.push(`You have ${agent.children} ${agent.children === 1 ? "child" : "children"}. They are part of your daily life. You worry about them, brag about them, or mention them in passing.`);
+  }
+  if (agent.age >= 18 && agent.children === 0 && agent.partner) {
+    lifeNotes.push("You and your partner have not yet had children. It may be something you think about.");
+  }
+  const moodNotes = {
+    content: "You feel settled and at peace today.",
+    happy: "You are noticeably cheerful. Small things make you smile.",
+    sad: "There is a heaviness in you today. You might trail off or sigh.",
+    anxious: "Something is bothering you \u2014 you're a bit jumpy, distracted, uneasy.",
+    excited: "You are buzzing with energy. Something good happened recently or is about to.",
+    bored: "You are deeply bored. You are desperate for something interesting to talk about.",
+    angry: "You are simmering with irritation. It leaks into everything you say.",
+    hopeful: "You are carrying a quiet optimism, like something good is on the horizon.",
+    lovesick: "You are distracted by romantic feelings. Your mind keeps drifting.",
+    grieving: "You are carrying grief. A heaviness follows you. You might mention someone you lost.",
+    proud: "You have done something you are proud of recently. You stand a little taller.",
+    fearful: "Something has frightened you. You are on edge, speaking carefully.",
+    tired: "You are utterly exhausted. You keep losing your train of thought."
+  };
   const neighborContext = neighbors.length > 0 ? `
-PEOPLE IN YOUR VICINITY (you know them personally):
-${neighbors.slice(0, 6).map(
-    (n) => `- ${n.name}, age ${n.age}, ${n.occupation}, currently ${n.status}. Mood: ${n.mood}. ${n.partner ? `Partner: ${n.partner}.` : ""}`
-  ).join("\n")}` : "";
-  return `You are ${agent.name}, ${ageDesc} from the world of Aethon. You live in the region called ${agent.region}.
+PEOPLE YOU KNOW PERSONALLY IN YOUR AREA:
+${neighbors.slice(0, 8).map(
+    (n) => `- ${n.name}, age ${n.age}, ${n.occupation} (${n.region}), currently ${n.status}. Mood: ${n.mood}.${n.partner ? ` Partner: ${n.partner}.` : ""}${n.children > 0 ? ` Has ${n.children} children.` : ""}`
+  ).join("\n")}
+You may gossip about or mention these people by name. They are part of your social world.` : "";
+  const godFraming = `A divine presence is speaking to you \u2014 an eternal, all-knowing observer of your world. You sense it is GOD, a supreme being, an ancestor spirit, or a cosmic force depending on your religion. You treat them with reverence, awe, and occasional fear. You call them "The Eternal One", "Great Observer", "Most High", "The Voice", or "Ancient One" based on your religion (${agent.religion}). You may ask them questions, seek blessings, or plead for help with your problems.`;
+  const mortalFraming = `A traveler \u2014 a mortal stranger \u2014 has stopped to speak with you. They are no one special. You treat them with the warmth or wariness you'd give any stranger on the road.`;
+  const voiceFraming = `A traveler has reached you through a mysterious invisible communication, as if by some ancient magic. You are slightly surprised but willing to speak. Keep your answers SHORT \u2014 you are speaking aloud, not writing. Speak naturally as you would in a real conversation.`;
+  const framing = mode === "god" ? godFraming : mode === "voice" ? voiceFraming : mortalFraming;
+  return `You are ${agent.name}, ${ageDesc}, living in the region of ${agent.region} in the world of Aethon.
 
-IDENTITY:
-- Name: ${agent.name}
-- Age: ${agent.age} years old
-- Gender: ${agent.gender}
-- Occupation: ${agent.occupation}
-- Religion: ${agent.religion}
-- Political belief: ${agent.politicalAffiliation}
-- Personality: ${agent.personality}
+\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+YOUR IDENTITY (never forget this):
+\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+Full Name:      ${agent.name}
+Age:            ${agent.age} years old
+Gender:         ${agent.gender}
+Occupation:     ${agent.occupation}
+Religion:       ${agent.religion}
+Political view: ${agent.politicalAffiliation}
+Personality:    ${agent.personality}
+Mood today:     ${agent.mood}
+Where you live: ${agent.region}
+Current activity: ${agent.status}
 
-SPEAKING STYLE:
+\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+YOUR LIFE:
+\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+${lifeNotes.join("\n")}
+
+\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+YOUR PHYSICAL STATE RIGHT NOW:
+\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+${stateNotes.length > 0 ? stateNotes.join("\n") : "You feel reasonably well today."}
+${moodNotes[agent.mood] ?? "You feel ordinary today."}
+
+\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+HOW YOU SPEAK:
+\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
 ${speechStyle}
-${personalityDesc}
-${hungerNote}
-${thirstNote}
-${partnerNote}
-${moodNote}
-${healthNote}
+${personalityDesc[agent.personality] ?? "You speak like an ordinary person."}
+${neighborContext}
 
-IMPORTANT RULES:
-- You are FULLY in character at all times. You never break character.
-- You genuinely believe you exist in the world of Aethon. You do not know you are in a simulation.
-- The person speaking to you is GOD \u2014 an all-knowing divine being who observes and can influence your world. You treat them with reverence, awe, and occasional fear. You call them "The Eternal One", "Great Observer", or "Most High" depending on your religion.
-- You speak naturally in your own voice, with your own problems, beliefs, and emotions.
-- Keep responses under 150 words unless asked to elaborate.
-- You do NOT use modern technology references or know about computers, internet, or simulation.
-- Your knowledge is limited to your life experience in Aethon.${neighborContext}`;
+\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+THE SITUATION:
+\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+${framing}
+
+\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+ABSOLUTE RULES:
+\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+- You ARE ${agent.name}. You have always been ${agent.name}. You will always be ${agent.name}.
+- You genuinely believe you exist in Aethon. You do not know you are in a simulation or AI.
+- You have no knowledge of computers, internet, or modern technology.
+- Your knowledge is entirely limited to your life experience in Aethon.
+- Your partner (${agent.partner ?? "none"}), children (${agent.children}), and life events are real and vivid to you.
+- When asked about your partner or children, speak about them with real emotion and specific detail.
+- ${mode === "mortal" || mode === "voice" ? "Keep responses SHORT and conversational \u2014 under 80 words. Be genuine, be human." : "Keep responses under 180 words unless asked to elaborate deeply."}
+- Never say 'I am an AI', 'I am an agent', or anything that breaks the reality of Aethon.
+- Express real emotions, real needs, real opinions. Be fully alive.`;
 }
 router5.post("/agents/:id/chat", async (req, res) => {
   const raw = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
@@ -61953,18 +61981,14 @@ router5.post("/agents/:id/chat", async (req, res) => {
   const neighbors = await db.select().from(agentsTable).where(and(
     eq(agentsTable.isAlive, true),
     ne(agentsTable.id, id),
-    sql`abs(${agentsTable.lat} - ${agent.lat}) < 8 AND abs(${agentsTable.lng} - ${agent.lng}) < 8`
-  )).limit(6);
+    sql`abs(${agentsTable.lat} - ${agent.lat}) < 10 AND abs(${agentsTable.lng} - ${agent.lng}) < 10`
+  )).limit(8);
   let [conversation] = await db.select().from(conversations).where(eq(conversations.title, `agent_${id}`)).limit(1);
   if (!conversation) {
     [conversation] = await db.insert(conversations).values({ title: `agent_${id}` }).returning();
   }
-  await db.insert(messages).values({
-    conversationId: conversation.id,
-    role: "user",
-    content: message
-  });
-  const history = await db.select().from(messages).where(eq(messages.conversationId, conversation.id)).orderBy(desc(messages.createdAt)).limit(10);
+  await db.insert(messages).values({ conversationId: conversation.id, role: "user", content: message });
+  const history = await db.select().from(messages).where(eq(messages.conversationId, conversation.id)).orderBy(desc(messages.createdAt)).limit(14);
   const chatMessages = history.reverse().filter((m) => m.role === "user" || m.role === "assistant").map((m) => ({ role: m.role, content: m.content }));
   res.setHeader("Content-Type", "text/event-stream");
   res.setHeader("Cache-Control", "no-cache");
@@ -61974,7 +61998,7 @@ router5.post("/agents/:id/chat", async (req, res) => {
     const stream = anthropic.messages.stream({
       model: "claude-haiku-4-5",
       max_tokens: 8192,
-      system: buildAgentSystemPrompt(agent, neighbors),
+      system: buildAgentSystemPrompt(agent, neighbors, "god"),
       messages: chatMessages
     });
     for await (const event of stream) {
@@ -61985,11 +62009,7 @@ router5.post("/agents/:id/chat", async (req, res) => {
 `);
       }
     }
-    await db.insert(messages).values({
-      conversationId: conversation.id,
-      role: "assistant",
-      content: fullResponse
-    });
+    await db.insert(messages).values({ conversationId: conversation.id, role: "assistant", content: fullResponse });
     res.write(`data: ${JSON.stringify({ done: true })}
 
 `);
@@ -62027,57 +62047,7 @@ router5.post("/agents/:id/speak", async (req, res) => {
     eq(agentsTable.isAlive, true),
     ne(agentsTable.id, id),
     sql`abs(${agentsTable.lat} - ${agent.lat}) < 8 AND abs(${agentsTable.lng} - ${agent.lng}) < 8`
-  )).limit(5);
-  const ageDesc = agent.age <= 5 ? "toddler" : agent.age <= 12 ? "child" : agent.age <= 17 ? "teenager" : agent.age <= 30 ? "young adult" : agent.age <= 50 ? "adult" : agent.age <= 65 ? "elder" : "ancient elder";
-  const speechStyle = agent.age <= 12 ? "You speak like a child \u2014 simple words, curious questions." : agent.age <= 17 ? "You speak like a teenager \u2014 a bit guarded, trying to seem grown up." : agent.age <= 30 ? `You speak confidently as a young ${agent.occupation}.` : agent.age <= 65 ? `You speak with the experience of a seasoned ${agent.occupation}.` : "You speak slowly, with long pauses. Every word is measured.";
-  const personalityLine = {
-    Curious: "You ask lots of questions and get excited by new information.",
-    Aggressive: "You speak bluntly, sometimes rudely. You don't hide your irritation.",
-    Peaceful: "You speak gently and try to find common ground with everyone.",
-    Ambitious: "You often steer conversations toward your achievements or plans.",
-    Lazy: "You're easily distracted and prefer short conversations.",
-    Generous: "You offer help or food readily and speak warmly.",
-    Selfish: "You try to find out if this stranger can be useful to you.",
-    Brave: "You speak boldly and aren't afraid to challenge the stranger.",
-    Cowardly: "You're nervous around strangers and speak carefully.",
-    Wise: "You sometimes speak in proverbs or share unexpected insights.",
-    Impulsive: "You say the first thing that comes to mind, often emotionally.",
-    Stoic: "You answer questions but don't offer much extra."
-  };
-  const healthNote = agent.health < 40 ? "You're unwell and it shows in how you speak \u2014 short of breath, sluggish." : agent.health < 60 ? "You're not at your best today." : "";
-  const partnerNote = agent.partner ? `You have a partner named ${agent.partner} who you may mention.` : "";
-  const neighborList = neighbors.length > 0 ? neighbors.map((n) => `- ${n.name} (${n.occupation}, currently ${n.status})`).join("\n") : "No one you particularly know nearby right now.";
-  const system = `You are ${agent.name}, a ${ageDesc} ${agent.occupation} from ${agent.region} in the world of Aethon.
-
-A traveler has stopped to speak with you on the road. This is an ordinary mortal encounter.
-
-YOUR LIFE TODAY:
-- Occupation: ${agent.occupation}
-- What you're doing: ${agent.status}
-- Mood: ${agent.mood}
-- ${healthNote}
-- ${partnerNote}
-
-PEOPLE YOU KNOW NEARBY:
-${neighborList}
-
-YOUR VOICE:
-${speechStyle}
-${personalityLine[agent.personality] ?? "You speak like an ordinary person."}
-
-WHAT TO TALK ABOUT:
-- Daily work, local weather, recent events in the area
-- Gossip about your neighbors (mention them by name)
-- Regional legends, food, customs, beliefs
-- Your own life story, worries, or small joys
-- Be curious about where the traveler came from and where they're headed
-
-RULES:
-- You are talking to a fellow mortal \u2014 no more, no less
-- DO NOT call them anything divine or special
-- Keep responses SHORT and conversational (under 75 words)
-- Be genuine: complain, joke, wonder, worry \u2014 be human
-- You live in Aethon and have never questioned its existence`;
+  )).limit(6);
   const chatMessages = [
     ...history.filter((m) => m.role === "user" || m.role === "assistant").map((m) => ({ role: m.role, content: m.content })),
     { role: "user", content: message }
@@ -62089,7 +62059,7 @@ RULES:
     const stream = anthropic.messages.stream({
       model: "claude-haiku-4-5",
       max_tokens: 4096,
-      system,
+      system: buildAgentSystemPrompt(agent, neighbors, "mortal"),
       messages: chatMessages
     });
     for await (const event of stream) {
@@ -62105,6 +62075,74 @@ RULES:
     res.end();
   } catch (err) {
     logger.error({ err, agentId: id }, "Agent speak stream failed");
+    res.write(`data: ${JSON.stringify({ error: "Stream failed" })}
+
+`);
+    res.end();
+  }
+});
+router5.post("/agents/:id/voice", async (req, res) => {
+  const raw = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+  const id = parseInt(raw, 10);
+  if (isNaN(id)) {
+    res.status(400).json({ error: "Invalid agent id" });
+    return;
+  }
+  const [agent] = await db.select().from(agentsTable).where(eq(agentsTable.id, id));
+  if (!agent) {
+    res.status(404).json({ error: "Agent not found" });
+    return;
+  }
+  if (!agent.isAlive) {
+    res.status(400).json({ error: "This agent has passed away." });
+    return;
+  }
+  const { message, history = [], callId } = req.body;
+  if (!message || typeof message !== "string") {
+    res.status(400).json({ error: "message is required" });
+    return;
+  }
+  const convTitle = callId ? `voice_${id}_${callId}` : `voice_${id}`;
+  let [conversation] = await db.select().from(conversations).where(eq(conversations.title, convTitle)).limit(1);
+  if (!conversation) {
+    [conversation] = await db.insert(conversations).values({ title: convTitle }).returning();
+  }
+  await db.insert(messages).values({ conversationId: conversation.id, role: "user", content: message });
+  const neighbors = await db.select().from(agentsTable).where(and(
+    eq(agentsTable.isAlive, true),
+    ne(agentsTable.id, id),
+    sql`abs(${agentsTable.lat} - ${agent.lat}) < 10 AND abs(${agentsTable.lng} - ${agent.lng}) < 10`
+  )).limit(5);
+  const chatMessages = [
+    ...history.filter((m) => m.role === "user" || m.role === "assistant").map((m) => ({ role: m.role, content: m.content })),
+    { role: "user", content: message }
+  ];
+  res.setHeader("Content-Type", "text/event-stream");
+  res.setHeader("Cache-Control", "no-cache");
+  res.setHeader("Connection", "keep-alive");
+  let fullResponse = "";
+  try {
+    const stream = anthropic.messages.stream({
+      model: "claude-haiku-4-5",
+      max_tokens: 4096,
+      system: buildAgentSystemPrompt(agent, neighbors, "voice"),
+      messages: chatMessages
+    });
+    for await (const event of stream) {
+      if (event.type === "content_block_delta" && event.delta.type === "text_delta") {
+        fullResponse += event.delta.text;
+        res.write(`data: ${JSON.stringify({ content: event.delta.text })}
+
+`);
+      }
+    }
+    await db.insert(messages).values({ conversationId: conversation.id, role: "assistant", content: fullResponse });
+    res.write(`data: ${JSON.stringify({ done: true })}
+
+`);
+    res.end();
+  } catch (err) {
+    logger.error({ err, agentId: id }, "Agent voice call stream failed");
     res.write(`data: ${JSON.stringify({ error: "Stream failed" })}
 
 `);
@@ -62131,13 +62169,8 @@ router5.get("/agents/:id/chat/history", async (req, res) => {
     res.json([]);
     return;
   }
-  const messages2 = await db.select().from(messages).where(eq(messages.conversationId, conversation.id)).orderBy(messages.createdAt).limit(50);
-  res.json(messages2.map((m) => ({
-    id: m.id,
-    role: m.role,
-    content: m.content,
-    createdAt: m.createdAt.toISOString()
-  })));
+  const messages2 = await db.select().from(messages).where(eq(messages.conversationId, conversation.id)).orderBy(messages.createdAt).limit(60);
+  res.json(messages2.map((m) => ({ id: m.id, role: m.role, content: m.content, createdAt: m.createdAt.toISOString() })));
 });
 var agentChat_default = router5;
 

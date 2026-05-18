@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Layout } from "@/components/layout";
+import { useState } from "react";
 
 import Dashboard from "@/pages/dashboard";
 import Agents from "@/pages/agents";
@@ -13,7 +14,9 @@ import Discoveries from "@/pages/discoveries";
 import Chat from "@/pages/chat";
 import Globe from "@/pages/globe";
 import World3D from "@/pages/world3d";
+import Voice from "@/pages/voice";
 import NotFound from "@/pages/not-found";
+import BootScreen from "@/pages/BootScreen";
 
 const queryClient = new QueryClient();
 
@@ -29,6 +32,7 @@ function Router() {
         <Route path="/chat" component={Chat} />
         <Route path="/globe" component={Globe} />
         <Route path="/world" component={World3D} />
+        <Route path="/voice" component={Voice} />
         <Route path="/politics" component={Politics} />
         <Route component={NotFound} />
       </Switch>
@@ -37,6 +41,19 @@ function Router() {
 }
 
 function App() {
+  const [booted, setBooted] = useState(() => {
+    return sessionStorage.getItem("aethon_booted") === "1";
+  });
+
+  const handleBootComplete = () => {
+    sessionStorage.setItem("aethon_booted", "1");
+    setBooted(true);
+  };
+
+  if (!booted) {
+    return <BootScreen onComplete={handleBootComplete} />;
+  }
+
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>

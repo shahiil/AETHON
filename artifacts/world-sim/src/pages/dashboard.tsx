@@ -91,8 +91,8 @@ export default function Dashboard() {
           </div>
           <div className="grid grid-cols-3 gap-4 h-24">
             <StatCard title="AVG HAPPINESS" value={stats?.averageHappiness ? `${stats.averageHappiness.toFixed(1)}%` : "..."} loading={statsLoading} color="primary" />
-            <StatCard title="TOTAL BIRTHS" value={stats?.totalBirths?.toString() || "..."} loading={statsLoading} color="green" />
-            <StatCard title="TOTAL DEATHS" value={stats?.totalDeaths?.toString() || "..."} loading={statsLoading} color="red" />
+            <StatCard title="TOTAL BIRTHS" value={(stats as unknown as Record<string, number>)?.totalBirths?.toString() || "..."} loading={statsLoading} color="green" />
+            <StatCard title="TOTAL DEATHS" value={(stats as unknown as Record<string, number>)?.totalDeaths?.toString() || "..."} loading={statsLoading} color="red" />
           </div>
         </div>
 
