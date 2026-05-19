@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect, useCallback, type ReactNode } from "react";
 import { useListAgents } from "@workspace/api-client-react";
 import { Phone, PhoneOff, Mic, MicOff, Search, Volume2 } from "lucide-react";
 
@@ -55,28 +55,90 @@ function getVoiceParams(agent: Agent): { pitch: number; rate: number } {
   };
 }
 
-function speak(text: string, agent: Agent): SpeechSynthesisUtterance {
-  window.speechSynthesis.cancel();
-  const utt = new SpeechSynthesisUtterance(text);
-  const { pitch, rate } = getVoiceParams(agent);
-  utt.pitch  = pitch;
-  utt.rate   = rate;
-  utt.volume = 1;
+// Parse *action* markers: convert to natural speech pauses and return clean text
+function processForTTS(rawText: string): { spoken: string; params?: { pitchMod: number; rateMod: number } } {
+  let pitchMod = 0, rateMod = 0;
 
-  // Try to pick a fitting voice
-  const voices = window.speechSynthesis.getVoices();
-  if (voices.length > 0) {
-    const preferred = voices.filter(v => v.lang.startsWith("en"));
-    if (agent.gender === "Female") {
-      const femVoice = preferred.find(v => /female|woman|zira|samantha|victoria|karen|moira/i.test(v.name));
-      if (femVoice) utt.voice = femVoice;
-    } else {
-      const malVoice = preferred.find(v => /male|man|daniel|david|alex|tom|george/i.test(v.name));
-      if (malVoice) utt.voice = malVoice;
+  const spoken = rawText
+    .replace(/\*([^*]+)\*/g, (_, action: string) => {
+      const a = action.toLowerCase();
+      // Map actions to punctuation that creates natural pauses
+      if (/sigh|exhale/.test(a))               { rateMod -= 0.05; return "... "; }
+      if (/pause|hesitat|waits?/.test(a))       return "... ";
+      if (/laugh|chuckl|giggl/.test(a))         { rateMod += 0.05; return ", heh, "; }
+      if (/sob|cri|weep/.test(a))               { pitchMod += 0.05; rateMod -= 0.08; return "... "; }
+      if (/groan|moan/.test(a))                 return "... ";
+      if (/clears? throat|cough/.test(a))       return "mm, ";
+      if (/whisper/.test(a))                    { pitchMod -= 0.1; rateMod -= 0.1; return ""; }
+      if (/shout|yell|exclaim/.test(a))         { pitchMod += 0.1; rateMod += 0.1; return ""; }
+      if (/nervous|fidget/.test(a))             return "um, ";
+      if (/smile|grin/.test(a))                 return "";
+      if (/frown|grimac/.test(a))               return "";
+      if (/nod|shrug/.test(a))                  return "";
+      if (/look|glance|stare|gaze/.test(a))     return "";
+      return " ";  // strip all other actions silently
+    })
+    // Remove double spaces and trim
+    .replace(/\s{2,}/g, " ")
+    .replace(/\.\.\.\s*\.\.\./g, "...")
+    .trim();
+
+  return { spoken, params: (pitchMod || rateMod) ? { pitchMod, rateMod } : undefined };
+}
+
+// Render text with *action* markers shown as styled stage directions
+function renderTextWithActions(text: string): ReactNode {
+  const parts = text.split(/(\*[^*]+\*)/g);
+  return parts.map((part, i) => {
+    if (part.startsWith("*") && part.endsWith("*")) {
+      const action = part.slice(1, -1);
+      return (
+        <em key={i} className="not-italic text-[#00884444] text-[9px] mx-0.5 opacity-70"
+            style={{ color: "#008844", fontStyle: "italic" }}>
+          [{action}]
+        </em>
+      );
     }
-    if (!utt.voice && preferred.length > 0) utt.voice = preferred[0];
-  }
+    return <span key={i}>{part}</span>;
+  });
+}
 
+function pickVoice(agent: Agent): SpeechSynthesisVoice | null {
+  const voices = window.speechSynthesis.getVoices();
+  if (!voices.length) return null;
+
+  const en = voices.filter(v => v.lang.startsWith("en"));
+  if (!en.length) return voices[0];
+
+  // Prefer local (non-network) voices for lower latency and more natural sound
+  const local = en.filter(v => v.localService);
+  const pool  = local.length ? local : en;
+
+  if (agent.gender === "Female") {
+    return (
+      pool.find(v => /samantha|victoria|karen|moira|fiona|zira|hazel|susan|alice|female/i.test(v.name)) ||
+      pool.find(v => /woman/i.test(v.name)) ||
+      pool[0]
+    );
+  } else {
+    return (
+      pool.find(v => /daniel|david|alex|tom|george|lee|fred|ralph|aaron|male/i.test(v.name)) ||
+      pool.find(v => /man/i.test(v.name)) ||
+      (pool[1] ?? pool[0])
+    );
+  }
+}
+
+function speak(rawText: string, agent: Agent): SpeechSynthesisUtterance {
+  window.speechSynthesis.cancel();
+  const { spoken, params } = processForTTS(rawText);
+  const utt = new SpeechSynthesisUtterance(spoken || rawText.replace(/\*[^*]+\*/g, "").trim());
+  const base = getVoiceParams(agent);
+  utt.pitch  = Math.max(0.5, Math.min(2.0, base.pitch  + (params?.pitchMod ?? 0)));
+  utt.rate   = Math.max(0.5, Math.min(1.6, base.rate   + (params?.rateMod  ?? 0)));
+  utt.volume = 1;
+  const voice = pickVoice(agent);
+  if (voice) utt.voice = voice;
   window.speechSynthesis.speak(utt);
   return utt;
 }
@@ -403,7 +465,7 @@ export default function Voice() {
                     <div className="text-[10px] text-muted-foreground mb-1">
                       {m.role === "user" ? "YOU" : callAgent.name.split(" ")[0].toUpperCase()}
                     </div>
-                    {m.text}
+                    {m.role === "agent" ? renderTextWithActions(m.text) : m.text}
                   </div>
                 </div>
               ))}
