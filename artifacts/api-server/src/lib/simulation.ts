@@ -124,17 +124,17 @@ export async function seedAgents(count = 300): Promise<void> {
     const birthYear = 2025 - age;
     const occupation = getOccupationForAge(age);
 
-    // Realistic biometrics by age group
-    let baseHealth = 80, baseEnergy = 75, baseHappiness = 60;
-    if (age <= 2)       { baseHealth = 98; baseEnergy = 85; baseHappiness = 85; }
-    else if (age <= 5)  { baseHealth = 95; baseEnergy = 92; baseHappiness = 82; }
-    else if (age <= 12) { baseHealth = 92; baseEnergy = 90; baseHappiness = 74; }
-    else if (age <= 17) { baseHealth = 88; baseEnergy = 88; baseHappiness = 63; }
-    else if (age <= 30) { baseHealth = 82; baseEnergy = 80; baseHappiness = 65; }
-    else if (age <= 50) { baseHealth = 76; baseEnergy = 72; baseHappiness = 67; }
-    else if (age <= 65) { baseHealth = 68; baseEnergy = 63; baseHappiness = 70; }
-    else if (age <= 75) { baseHealth = 58; baseEnergy = 52; baseHappiness = 72; }
-    else                { baseHealth = 48; baseEnergy = 42; baseHappiness = 74; }
+    // Realistic biometrics by age group — harsh world, low baseline happiness
+    let baseHealth = 70, baseEnergy = 65, baseHappiness = 38;
+    if (age <= 2)       { baseHealth = 90; baseEnergy = 80; baseHappiness = 65; }
+    else if (age <= 5)  { baseHealth = 88; baseEnergy = 85; baseHappiness = 58; }
+    else if (age <= 12) { baseHealth = 82; baseEnergy = 82; baseHappiness = 48; }
+    else if (age <= 17) { baseHealth = 76; baseEnergy = 78; baseHappiness = 38; }
+    else if (age <= 30) { baseHealth = 70; baseEnergy = 70; baseHappiness = 40; }
+    else if (age <= 50) { baseHealth = 62; baseEnergy = 60; baseHappiness = 42; }
+    else if (age <= 65) { baseHealth = 54; baseEnergy = 50; baseHappiness = 44; }
+    else if (age <= 75) { baseHealth = 44; baseEnergy = 38; baseHappiness = 46; }
+    else                { baseHealth = 35; baseEnergy = 28; baseHappiness = 40; }
 
     const childCount = age < 18 ? 0 : age <= 25 ? randInt(0, 1) : age <= 40 ? randInt(0, 3) : age <= 60 ? randInt(0, 5) : randInt(1, 7);
 
@@ -237,15 +237,20 @@ export async function runSimulationTick(): Promise<{ eventsGenerated: number; ag
     newHealth = Math.max(0, Math.min(100, newHealth - starveDmg - dehydDmg - ageDec + recovery));
     updates.health = newHealth;
 
-    // Happiness
-    let hd = 0;
-    if (newHunger > 80)     hd -= 0.5;
-    if (newThirst > 80)     hd -= 0.8;
-    if (agent.partner)      hd += 0.07;
-    if (agent.children > 0) hd += 0.02 * Math.min(agent.children, 5);
-    if (["happy","excited","content","proud"].includes(newMood)) hd += 0.08;
-    if (["sad","grieving","fearful","anxious"].includes(newMood)) hd -= 0.18;
-    updates.happiness = Math.max(0, Math.min(100, agent.happiness + hd + rand(-0.05, 0.09)));
+    // Happiness — harder world, more negative drift
+    let hd = -0.06; // baseline slow decay
+    if (newHunger > 60)     hd -= 0.6;
+    if (newHunger > 80)     hd -= 0.9;
+    if (newThirst > 60)     hd -= 0.7;
+    if (newThirst > 80)     hd -= 1.1;
+    if (newEnergy < 20)     hd -= 0.4;
+    if (newHealth < 40)     hd -= 0.5;
+    if (agent.partner)      hd += 0.06;
+    if (agent.children > 0) hd += 0.015 * Math.min(agent.children, 4);
+    if (["happy","excited","content","proud"].includes(newMood)) hd += 0.07;
+    if (["sad","grieving","fearful","anxious","angry"].includes(newMood)) hd -= 0.28;
+    if (["tired","bored"].includes(newMood)) hd -= 0.10;
+    updates.happiness = Math.max(0, Math.min(100, agent.happiness + hd + rand(-0.08, 0.06)));
 
     // Aging (once per real day ≈ 86400 ticks)
     let currentAge = agent.age;
@@ -313,43 +318,80 @@ export async function runSimulationTick(): Promise<{ eventsGenerated: number; ag
     await db.update(agentsTable).set(updates as unknown as Partial<typeof agentsTable.$inferInsert>).where(eq(agentsTable.id, agent.id));
   }
 
-  // ── World events (~1.2% of ticks) ────────────────────────────────
-  if (Math.random() < 0.012 && aliveAgents.length > 1) {
+  // ── World events (~1.5% of ticks, harsher distribution) ──────────
+  if (Math.random() < 0.015 && aliveAgents.length > 1) {
     const a = pick(aliveAgents);
     const sameRegion = aliveAgents.filter(x => x.id !== a.id && x.region === a.region);
     const b = sameRegion.length > 0 ? pick(sameRegion) : pick(aliveAgents.filter(x => x.id !== a.id));
     const roll = Math.random();
     const regionLabel = REGION_NATIVE_NAMES[a.region]?.nativeName ?? a.region;
 
-    if (roll < 0.18 && b && !a.partner && !b.partner && a.age >= 18 && b.age >= 18) {
-      // Marriage
-      events.push({ type: "marriage", description: `${a.name} and ${b.name} were joined in union in ${regionLabel}. The whole community celebrated with song, feast, and dancing that lasted three days.`, agentId: a.id, agentName: a.name, simulationTick: newTick });
-      await db.update(agentsTable).set({ partner: b.name, mood: "happy", happiness: sql`LEAST(${agentsTable.happiness} + 18, 100)` }).where(eq(agentsTable.id, a.id));
-      await db.update(agentsTable).set({ partner: a.name, mood: "happy", happiness: sql`LEAST(${agentsTable.happiness} + 18, 100)` }).where(eq(agentsTable.id, b.id));
-    } else if (roll < 0.28 && b && !a.partner && !b.partner && a.age >= 16 && b.age >= 16) {
+    if (roll < 0.10 && b && !a.partner && !b.partner && a.age >= 18 && b.age >= 18) {
+      // Marriage (rarer now)
+      events.push({ type: "marriage", description: `${a.name} and ${b.name} were joined in union in ${regionLabel}. The community celebrated briefly — food was scarce, but spirits lifted for one night.`, agentId: a.id, agentName: a.name, simulationTick: newTick });
+      await db.update(agentsTable).set({ partner: b.name, mood: "happy", happiness: sql`LEAST(${agentsTable.happiness} + 16, 100)` }).where(eq(agentsTable.id, a.id));
+      await db.update(agentsTable).set({ partner: a.name, mood: "happy", happiness: sql`LEAST(${agentsTable.happiness} + 16, 100)` }).where(eq(agentsTable.id, b.id));
+    } else if (roll < 0.17 && b && !a.partner && !b.partner && a.age >= 16 && b.age >= 16) {
       // Romance
-      events.push({ type: "romance", description: `${a.name} and ${b.name} have fallen in love in ${regionLabel}. Villagers speak of their blossoming courtship with knowing smiles.`, agentId: a.id, agentName: a.name, simulationTick: newTick });
-      await db.update(agentsTable).set({ mood: "lovesick", happiness: sql`LEAST(${agentsTable.happiness} + 9, 100)` }).where(eq(agentsTable.id, a.id));
-      await db.update(agentsTable).set({ mood: "lovesick", happiness: sql`LEAST(${agentsTable.happiness} + 9, 100)` }).where(eq(agentsTable.id, b.id));
-    } else if (roll < 0.36 && b) {
-      events.push({ type: "conflict", description: `${a.name} and ${b.name} clashed bitterly over resources in ${regionLabel}. Harsh words were spoken. The community was divided.`, agentId: a.id, agentName: a.name, simulationTick: newTick });
-      await db.update(agentsTable).set({ mood: "angry" }).where(eq(agentsTable.id, a.id));
-    } else if (roll < 0.44) {
-      events.push({ type: "celebration", description: `A great festival erupted in ${regionLabel}! ${a.name} led the revelry, and even the elders danced.`, agentId: a.id, agentName: a.name, simulationTick: newTick });
-      await db.update(agentsTable).set({ mood: "happy", happiness: sql`LEAST(${agentsTable.happiness} + 7, 100)` }).where(eq(agentsTable.id, a.id));
-    } else if (roll < 0.52) {
+      events.push({ type: "romance", description: `${a.name} and ${b.name} have grown close in ${regionLabel}. In a world full of hardship, they find warmth in each other.`, agentId: a.id, agentName: a.name, simulationTick: newTick });
+      await db.update(agentsTable).set({ mood: "lovesick", happiness: sql`LEAST(${agentsTable.happiness} + 8, 100)` }).where(eq(agentsTable.id, a.id));
+      await db.update(agentsTable).set({ mood: "lovesick", happiness: sql`LEAST(${agentsTable.happiness} + 8, 100)` }).where(eq(agentsTable.id, b.id));
+    } else if (roll < 0.30 && b) {
+      // Conflict
+      const conflictDescs = [
+        `${a.name} and ${b.name} came to blows over food stores in ${regionLabel}. The fight drew a crowd but no one intervened.`,
+        `${a.name} accused ${b.name} of stealing in ${regionLabel}. The argument turned ugly. Blood was drawn.`,
+        `Tension between ${a.name} and ${b.name} in ${regionLabel} finally boiled over. Harsh words became fists.`,
+        `${a.name} confronted ${b.name} over a debt unpaid for three seasons. ${regionLabel} remembers the screaming.`,
+      ];
+      events.push({ type: "conflict", description: pick(conflictDescs), agentId: a.id, agentName: a.name, simulationTick: newTick });
+      await db.update(agentsTable).set({ mood: "angry", happiness: sql`GREATEST(${agentsTable.happiness} - 8, 0)` }).where(eq(agentsTable.id, a.id));
+      await db.update(agentsTable).set({ mood: "fearful", happiness: sql`GREATEST(${agentsTable.happiness} - 5, 0)` }).where(eq(agentsTable.id, b.id));
+    } else if (roll < 0.40 && b && a.age >= 14) {
+      // Robbery
+      const robDesc = [
+        `${a.name} waylaid ${b.name} on a dark road in ${regionLabel}, taking their food and coin at knifepoint. Desperation drove the act.`,
+        `Under cover of night, ${a.name} ransacked ${b.name}'s stores in ${regionLabel}. Nothing was left but the smell of fear.`,
+        `${a.name} robbed ${b.name} in broad daylight in ${regionLabel}. Nobody stopped it. Nobody could afford to.`,
+      ];
+      events.push({ type: "robbery", description: pick(robDesc), agentId: a.id, agentName: a.name, simulationTick: newTick });
+      await db.update(agentsTable).set({ mood: "fearful", happiness: sql`GREATEST(${agentsTable.happiness} - 22, 0)`, health: sql`GREATEST(${agentsTable.health} - 5, 1)` }).where(eq(agentsTable.id, b.id));
+      await db.update(agentsTable).set({ hunger: sql`GREATEST(${agentsTable.hunger} - 20, 0)`, mood: "angry" }).where(eq(agentsTable.id, a.id));
+    } else if (roll < 0.48 && b) {
+      // Assault / fight with injury
+      const injuryA = rand(4, 14), injuryB = rand(3, 10);
+      const assaultDescs = [
+        `${a.name} ambushed ${b.name} near the outskirts of ${regionLabel}. Both were left bloodied. The land does not forgive weakness.`,
+        `A brutal brawl between ${a.name} and ${b.name} in ${regionLabel} left both nursing wounds. No winner — only less of each.`,
+        `${a.name} attacked ${b.name} over a territorial dispute in ${regionLabel}. Screams were heard across the settlement.`,
+      ];
+      events.push({ type: "assault", description: pick(assaultDescs), agentId: a.id, agentName: a.name, simulationTick: newTick });
+      await db.update(agentsTable).set({ health: sql`GREATEST(${agentsTable.health} - ${injuryA}, 1)`, mood: "angry" }).where(eq(agentsTable.id, a.id));
+      await db.update(agentsTable).set({ health: sql`GREATEST(${agentsTable.health} - ${injuryB}, 1)`, mood: "sad", happiness: sql`GREATEST(${agentsTable.happiness} - 18, 0)` }).where(eq(agentsTable.id, b.id));
+    } else if (roll < 0.55 && a.hunger > 60) {
+      // Starvation crisis
+      const starveDescs = [
+        `${a.name} collapsed from hunger in ${regionLabel}. Passersby looked away. There was nothing to share.`,
+        `${a.name} was found begging in the streets of ${regionLabel}, hollow-eyed and shaking. The harvest failed again.`,
+        `${a.name} went three days without food in ${regionLabel}. Their ribs show now. They still work.`,
+      ];
+      events.push({ type: "starvation", description: pick(starveDescs), agentId: a.id, agentName: a.name, simulationTick: newTick });
+      await db.update(agentsTable).set({ mood: "sad", happiness: sql`GREATEST(${agentsTable.happiness} - 25, 0)`, health: sql`GREATEST(${agentsTable.health} - 8, 1)` }).where(eq(agentsTable.id, a.id));
+    } else if (roll < 0.62) {
+      // Migration — desperation-driven
       const newRegion = pick(REGIONS.filter(r => r !== a.region));
       const newCoords = coordsForRegion(newRegion);
       const newLabel  = REGION_NATIVE_NAMES[newRegion]?.nativeName ?? newRegion;
-      events.push({ type: "migration", description: `${a.name} packed what little they owned and left ${regionLabel} for ${newLabel}, seeking a better life beyond the horizon.`, agentId: a.id, agentName: a.name, simulationTick: newTick });
-      await db.update(agentsTable).set({ region: newRegion, lat: newCoords.lat, lng: newCoords.lng }).where(eq(agentsTable.id, a.id));
-    } else if (roll < 0.60) {
-      events.push({ type: "election", description: `A great assembly convened in ${regionLabel}. ${a.name} argued passionately for ${a.politicalAffiliation} ideals. A new council was formed.`, agentId: a.id, agentName: a.name, simulationTick: newTick });
-    } else if (roll < 0.68 && b && a.partner === b.name) {
-      events.push({ type: "breakup", description: `${a.name} and ${b.name} parted ways in ${regionLabel}. After much heartbreak, they decided to go their separate paths.`, agentId: a.id, agentName: a.name, simulationTick: newTick });
-      await db.update(agentsTable).set({ partner: null, mood: "sad", happiness: sql`GREATEST(${agentsTable.happiness} - 14, 0)` }).where(eq(agentsTable.id, a.id));
-      await db.update(agentsTable).set({ partner: null, mood: "sad", happiness: sql`GREATEST(${agentsTable.happiness} - 14, 0)` }).where(eq(agentsTable.id, b.id));
-    } else if (roll < 0.80 && a.partner && a.age >= 20 && a.age <= 52 && a.health > 55) {
+      events.push({ type: "migration", description: `${a.name} fled ${regionLabel} with nothing but the clothes on their back, heading for ${newLabel}. Anything had to be better than this.`, agentId: a.id, agentName: a.name, simulationTick: newTick });
+      await db.update(agentsTable).set({ region: newRegion, lat: newCoords.lat, lng: newCoords.lng, mood: "hopeful" }).where(eq(agentsTable.id, a.id));
+    } else if (roll < 0.67) {
+      events.push({ type: "election", description: `A fractious assembly in ${regionLabel}. ${a.name} argued loudly for ${a.politicalAffiliation} ideals. Fists were nearly thrown.`, agentId: a.id, agentName: a.name, simulationTick: newTick });
+    } else if (roll < 0.76 && b && a.partner === b.name) {
+      // Breakup
+      events.push({ type: "breakup", description: `${a.name} and ${b.name} separated in ${regionLabel}. Poverty and hunger had eroded what love once held together.`, agentId: a.id, agentName: a.name, simulationTick: newTick });
+      await db.update(agentsTable).set({ partner: null, mood: "sad", happiness: sql`GREATEST(${agentsTable.happiness} - 18, 0)` }).where(eq(agentsTable.id, a.id));
+      await db.update(agentsTable).set({ partner: null, mood: "sad", happiness: sql`GREATEST(${agentsTable.happiness} - 18, 0)` }).where(eq(agentsTable.id, b.id));
+    } else if (roll < 0.86 && a.partner && a.age >= 20 && a.age <= 52 && a.health > 45) {
       // Childbirth for partnered agents
       const childGender = pick(GENDERS);
       const coords = coordsForRegion(a.region);

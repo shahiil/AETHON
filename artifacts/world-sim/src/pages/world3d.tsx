@@ -454,26 +454,26 @@ export default function World3D() {
         // Forward = W or joystick up
         if (ks.has("w") || ks.has("arrowup") || jy < -0.15) {
           const m = jy < -0.15 ? Math.abs(jy) : 1;
-          cam.current.x += cos * MOVE_SPEED * dt * m;
-          cam.current.z += sin * MOVE_SPEED * dt * m;
+          cam.current.x -= cos * MOVE_SPEED * dt * m;
+          cam.current.z -= sin * MOVE_SPEED * dt * m;
         }
         // Backward = S or joystick down
         if (ks.has("s") || ks.has("arrowdown") || jy > 0.15) {
           const m = jy > 0.15 ? jy : 1;
-          cam.current.x -= cos * MOVE_SPEED * dt * m;
-          cam.current.z -= sin * MOVE_SPEED * dt * m;
+          cam.current.x += cos * MOVE_SPEED * dt * m;
+          cam.current.z += sin * MOVE_SPEED * dt * m;
         }
         // Strafe left = A (perpendicular left of forward)
         if (ks.has("a") || jx < -0.15) {
           const m = jx < -0.15 ? Math.abs(jx) : 1;
-          cam.current.x -= sin * MOVE_SPEED * dt * 0.78 * m;
-          cam.current.z += cos * MOVE_SPEED * dt * 0.78 * m;
+          cam.current.x += sin * MOVE_SPEED * dt * 0.78 * m;
+          cam.current.z -= cos * MOVE_SPEED * dt * 0.78 * m;
         }
         // Strafe right = D (perpendicular right of forward)
         if (ks.has("d") || jx > 0.15) {
           const m = jx > 0.15 ? jx : 1;
-          cam.current.x += sin * MOVE_SPEED * dt * 0.78 * m;
-          cam.current.z -= cos * MOVE_SPEED * dt * 0.78 * m;
+          cam.current.x -= sin * MOVE_SPEED * dt * 0.78 * m;
+          cam.current.z += cos * MOVE_SPEED * dt * 0.78 * m;
         }
         // Arrow key turning
         if (ks.has("arrowleft"))  cam.current.angle -= TURN_SPEED * dt;

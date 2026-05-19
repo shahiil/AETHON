@@ -29,16 +29,16 @@ async function initialize() {
     logger.info({ alive: aliveCount }, "Agents alive, simulation continues");
   }
 
-  // Simulation tick every 1 second (real-time)
+  // Simulation tick every ~667ms (1.5× real-time)
   setInterval(async () => {
     try {
       await runSimulationTick();
     } catch (err) {
       logger.error({ err }, "Simulation tick failed");
     }
-  }, 1000);
+  }, 667);
 
-  logger.info("Simulation running — 1 tick per second");
+  logger.info("Simulation running — 1.5 ticks per second");
 }
 
 app.listen(port, (err) => {

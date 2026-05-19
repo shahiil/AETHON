@@ -15,6 +15,7 @@ import Chat from "@/pages/chat";
 import Globe from "@/pages/globe";
 import World3D from "@/pages/world3d";
 import Voice from "@/pages/voice";
+import Culture from "@/pages/culture";
 import NotFound from "@/pages/not-found";
 import BootScreen from "@/pages/BootScreen";
 
@@ -34,6 +35,7 @@ function Router() {
         <Route path="/world" component={World3D} />
         <Route path="/voice" component={Voice} />
         <Route path="/politics" component={Politics} />
+        <Route path="/culture" component={Culture} />
         <Route component={NotFound} />
       </Switch>
     </Layout>
